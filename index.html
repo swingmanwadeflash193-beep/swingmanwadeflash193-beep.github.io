@@ -55,6 +55,9 @@
 </head>
 <body class="min-h-screen antialiased">
 
+  <!-- デバッグ用エラーバナー（原因特定後に消してOK） -->
+  <div id="debugErrorBanner" class="hidden fixed top-16 inset-x-3 z-50 max-w-lg mx-auto rounded-xl bg-rose-950/95 border border-rose-400 text-rose-100 p-3 text-xs font-mono break-all shadow-xl"></div>
+
   <!-- Header -->
   <header class="sticky top-0 z-30 glass border-x-0 border-t-0 safe-top px-4 pb-3">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
@@ -84,7 +87,7 @@
       <div class="glass rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-teal-300 tracking-wide">📍 ポイント・状況</span>
-          <button onclick="fetchWeather()" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-sky-300 active:scale-95">
+          <button type="button" onclick="fetchWeather()" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-sky-300 active:scale-95">
             🌤 風速を取得
           </button>
         </div>
@@ -92,7 +95,7 @@
         <div class="flex gap-2">
           <select id="locationSelect" onchange="onLocationChange()" class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-teal-400">
           </select>
-          <button onclick="addFavoritePoint()" class="px-3 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-teal-300 active:scale-95">
+          <button type="button" onclick="addFavoritePoint()" class="px-3 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-teal-300 active:scale-95">
             ＋追加
           </button>
         </div>
@@ -104,14 +107,14 @@
           </div>
           <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
             <div class="text-[10px] text-slate-400">対象ボックス</div>
-            <button onclick="toggleFirstTeamOnly()" id="firstTeamToggle" class="text-sm font-bold text-amber-300 mt-0.5 flex items-center gap-1">
+            <button type="button" onclick="toggleFirstTeamOnly()" id="firstTeamToggle" class="text-sm font-bold text-amber-300 mt-0.5 flex items-center gap-1">
               ★ 1軍のみ: OFF
             </button>
           </div>
         </div>
 
         <!-- X 最新タブ直行ボタン (iOS Safari / PWA standalone 対応) -->
-        <button onclick="openXLatestSearch()" class="w-full py-2.5 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-100 flex items-center justify-center gap-2 active:scale-[0.98] transition">
+        <button type="button" onclick="openXLatestSearch()" class="w-full py-2.5 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-100 flex items-center justify-center gap-2 active:scale-[0.98] transition">
           <span class="text-sm font-black">𝕏</span>
           <span id="xSearchBtnLabel">「涸沼川 シーバス」の最新タブを見る</span>
         </button>
@@ -148,7 +151,7 @@
       <div class="glass rounded-2xl p-3.5 space-y-2.5 border-sky-400/25">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-sky-300">📸 Xの釣果スクショを反映（任意）</span>
-          <button id="clearScreenshotBtn" onclick="clearCatchScreenshot()" class="hidden text-[11px] text-rose-400 font-bold px-2 py-0.5">削除</button>
+          <button type="button" id="clearScreenshotBtn" onclick="clearCatchScreenshot()" class="hidden text-[11px] text-rose-400 font-bold px-2 py-0.5">削除</button>
         </div>
         <div class="flex items-center gap-2.5">
           <label class="flex-1 py-2 px-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 text-center cursor-pointer active:scale-[0.98] transition">
@@ -166,7 +169,7 @@
       </div>
 
       <!-- AI Button -->
-      <button id="aiPickBtn" onclick="requestAiPick()" class="w-full btn-ai rounded-2xl py-3.5 px-4 font-extrabold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
+      <button type="button" id="aiPickBtn" onclick="requestAiPick()" class="w-full btn-ai rounded-2xl py-3.5 px-4 font-extrabold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
         <span>🤖</span>
         <span>最新釣果をWeb検索してAI提案</span>
       </button>
@@ -178,7 +181,7 @@
             <span class="text-base">🤖</span>
             <h2 id="aiResultTitle" class="text-sm font-extrabold text-teal-300">AI提案結果</h2>
           </div>
-          <button onclick="document.getElementById('aiResultCard').classList.add('hidden')" class="text-xs text-slate-400 hover:text-white px-2 py-1">
+          <button type="button" onclick="document.getElementById('aiResultCard').classList.add('hidden')" class="text-xs text-slate-400 hover:text-white px-2 py-1">
             閉じる
           </button>
         </div>
@@ -308,7 +311,7 @@
           <input id="lureAction" type="text" placeholder="アクション (例: ナチュラルウォブンロール)" class="col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-teal-400" />
           <textarea id="lureUsage" rows="2" placeholder="おすすめの使い方・出しどころ" class="col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-teal-400"></textarea>
         </div>
-        <button onclick="addLure()" class="w-full py-2.5 rounded-xl bg-teal-500 text-slate-950 font-extrabold text-sm active:scale-[0.98]">
+        <button type="button" onclick="addLure()" class="w-full py-2.5 rounded-xl bg-teal-500 text-slate-950 font-extrabold text-sm active:scale-[0.98]">
           ボックスに追加する
         </button>
       </div>
@@ -321,16 +324,16 @@
       <div class="glass rounded-2xl p-4 space-y-3">
         <h2 class="text-sm font-extrabold text-teal-300">📝 釣果・反応を記録</h2>
         <div class="grid grid-cols-3 gap-2">
-          <button onclick="setLogType('キャッチ')" data-logtype="キャッチ" class="logtype-btn chip active rounded-xl py-2 text-xs font-bold">キャッチ</button>
-          <button onclick="setLogType('バラシ')" data-logtype="バラシ" class="logtype-btn chip rounded-xl py-2 text-xs font-bold">バラシ</button>
-          <button onclick="setLogType('バイト')" data-logtype="バイト" class="logtype-btn chip rounded-xl py-2 text-xs font-bold">バイト</button>
+          <button type="button" onclick="setLogType('キャッチ')" data-logtype="キャッチ" class="logtype-btn chip active rounded-xl py-2 text-xs font-bold">キャッチ</button>
+          <button type="button" onclick="setLogType('バラシ')" data-logtype="バラシ" class="logtype-btn chip rounded-xl py-2 text-xs font-bold">バラシ</button>
+          <button type="button" onclick="setLogType('バイト')" data-logtype="バイト" class="logtype-btn chip rounded-xl py-2 text-xs font-bold">バイト</button>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <select id="logLure" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm"></select>
           <input id="logSize" type="number" placeholder="サイズ(cm)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
         </div>
         <input id="logMemo" type="text" placeholder="メモ（レンジ・リトリーブ速度など）" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
-        <button onclick="addLog()" class="w-full py-2.5 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-sm active:scale-[0.98]">
+        <button type="button" onclick="addLog()" class="w-full py-2.5 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-sm active:scale-[0.98]">
           ログを保存
         </button>
       </div>
@@ -339,7 +342,7 @@
       <div class="glass rounded-2xl p-3 flex items-center justify-between gap-2">
         <span class="text-xs text-slate-400">データ管理（JSON）</span>
         <div class="flex gap-2">
-          <button onclick="exportData()" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-teal-300">書き出し</button>
+          <button type="button" onclick="exportData()" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-teal-300">書き出し</button>
           <label class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-sky-300 cursor-pointer">
             復元
             <input type="file" accept="application/json" onchange="importData(event)" class="hidden" />
@@ -355,15 +358,15 @@
   <!-- Bottom Nav -->
   <nav class="fixed bottom-0 inset-x-0 z-40 glass border-x-0 border-b-0 safe-bottom">
     <div class="max-w-lg mx-auto grid grid-cols-3 text-center pt-2">
-      <button onclick="switchTab('pick')" id="nav-pick" class="py-1 flex flex-col items-center gap-0.5 text-teal-300 font-bold">
+      <button type="button" onclick="switchTab('pick')" id="nav-pick" class="py-1 flex flex-col items-center gap-0.5 text-teal-300 font-bold">
         <span class="text-lg leading-none">✨</span>
         <span class="text-[10px]">今はこれ！</span>
       </button>
-      <button onclick="switchTab('box')" id="nav-box" class="py-1 flex flex-col items-center gap-0.5 text-slate-400">
+      <button type="button" onclick="switchTab('box')" id="nav-box" class="py-1 flex flex-col items-center gap-0.5 text-slate-400">
         <span class="text-lg leading-none">🧰</span>
         <span class="text-[10px]">ボックス</span>
       </button>
-      <button onclick="switchTab('log')" id="nav-log" class="py-1 flex flex-col items-center gap-0.5 text-slate-400">
+      <button type="button" onclick="switchTab('log')" id="nav-log" class="py-1 flex flex-col items-center gap-0.5 text-slate-400">
         <span class="text-lg leading-none">📋</span>
         <span class="text-[10px]">釣果ログ</span>
       </button>
@@ -371,6 +374,21 @@
   </nav>
 
   <script>
+    window.addEventListener("error", (e) => {
+      const b = document.getElementById("debugErrorBanner");
+      if (b) {
+        b.classList.remove("hidden");
+        b.textContent = `JS Error: ${e.message} (line ${e.lineno})`;
+      }
+    });
+    window.addEventListener("unhandledrejection", (e) => {
+      const b = document.getElementById("debugErrorBanner");
+      if (b) {
+        b.classList.remove("hidden");
+        b.textContent = `Promise Error: ${e.reason?.message || e.reason}`;
+      }
+    });
+
     const WORKER_URL = "https://seabass-ai.swingman-wade-flash-193.workers.dev/";
     const STORAGE_KEY = "seabass_pick_v3";
 
@@ -525,7 +543,11 @@
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          state = { ...state, ...parsed };
+          state = {
+            ...state,
+            ...parsed,
+            conditions: { ...state.conditions, ...(parsed?.conditions || {}) }
+          };
         } else {
           state.lures = DEFAULT_LURES;
           state.points = DEFAULT_POINTS;
@@ -534,19 +556,25 @@
         state.lures = DEFAULT_LURES;
         state.points = DEFAULT_POINTS;
       }
-      if (!state.lures.length) state.lures = DEFAULT_LURES;
-      if (!state.points.length) state.points = DEFAULT_POINTS;
+      if (!Array.isArray(state.lures) || !state.lures.length) state.lures = DEFAULT_LURES;
+      if (!Array.isArray(state.points) || !state.points.length) state.points = DEFAULT_POINTS;
+      if (!Array.isArray(state.logs)) state.logs = [];
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // iOS制限時はメモリ上のみで継続
+      }
     }
 
     function renderChips() {
       Object.entries(OPTIONS).forEach(([key, values]) => {
         const container = document.getElementById(`chips-${key}`);
+        if (!container) return;
         container.innerHTML = values.map(v => `
-          <button onclick="selectCondition('${key}', '${v}')"
+          <button type="button" onclick="selectCondition('${key}', '${v}')"
             class="chip ${state.conditions[key] === v ? 'active' : ''} rounded-xl py-2 px-1 text-[11px] font-bold truncate">
             ${v}
           </button>
@@ -554,15 +582,18 @@
       });
 
       const durContainer = document.getElementById("chips-duration");
-      durContainer.innerHTML = DURATION_OPTIONS.map(d => `
-        <button onclick="selectDuration(${d.hours})"
-          class="chip ${state.durationHours === d.hours ? 'active' : ''} rounded-xl py-1.5 px-1 text-center">
-          <div class="text-[11px] font-extrabold">${d.label}</div>
-          <div class="text-[9px] opacity-75">${d.steps}ステップ</div>
-        </button>
-      `).join("");
+      if (durContainer) {
+        durContainer.innerHTML = DURATION_OPTIONS.map(d => `
+          <button type="button" onclick="selectDuration(${d.hours})"
+            class="chip ${state.durationHours === d.hours ? 'active' : ''} rounded-xl py-1.5 px-1 text-center">
+            <div class="text-[11px] font-extrabold">${d.label}</div>
+            <div class="text-[9px] opacity-75">${d.steps}ステップ</div>
+          </button>
+        `).join("");
+      }
 
-      document.getElementById("startTimeDisplay").textContent = `開始: ${getCurrentTimeHHMM()}`;
+      const startEl = document.getElementById("startTimeDisplay");
+      if (startEl) startEl.textContent = `開始: ${getCurrentTimeHHMM()}`;
     }
 
     function selectCondition(key, value) {
@@ -582,8 +613,9 @@
 
     function renderLocations() {
       const sel = document.getElementById("locationSelect");
+      if (!sel) return;
       sel.innerHTML = state.points.map(p =>
-        `<option value="${p.name}" ${p.name === state.selectedLocation ? "selected" : ""}>${p.name}</option>`
+        `<option value="${escapeAttr(p.name)}" ${p.name === state.selectedLocation ? "selected" : ""}>${escapeHtml(p.name)}</option>`
       ).join("");
       updateXButtonLabel();
     }
@@ -1094,8 +1126,8 @@
               <div class="text-[11px] text-slate-400 mt-0.5">${l.type} ・ ${l.range} ・ ${escapeHtml(l.size)} ・ ${l.color}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="toggleStar('${l.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs ${l.firstTeam ? 'text-amber-300' : 'text-slate-500'}">★</button>
-              <button onclick="deleteLure('${l.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-rose-400">削除</button>
+              <button type="button" onclick="toggleStar('${l.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs ${l.firstTeam ? 'text-amber-300' : 'text-slate-500'}">★</button>
+              <button type="button" onclick="deleteLure('${l.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-rose-400">削除</button>
             </div>
           </div>
           ${renderLureSpecsMini(l)}
@@ -1103,7 +1135,7 @@
       `).join("");
 
       const logSel = document.getElementById("logLure");
-      logSel.innerHTML = state.lures.map(l => `<option value="${l.id}">${escapeHtml(l.name)}</option>`).join("");
+      logSel.innerHTML = state.lures.map(l => `<option value="${escapeAttr(l.id)}">${escapeHtml(l.name)}</option>`).join("");
     }
 
     function addLure() {
@@ -1205,7 +1237,12 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          state = { ...state, ...JSON.parse(reader.result) };
+          const parsed = JSON.parse(reader.result);
+          state = {
+            ...state,
+            ...parsed,
+            conditions: { ...state.conditions, ...(parsed?.conditions || {}) }
+          };
           saveState();
           init();
           alert("復元しました！");
