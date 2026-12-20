@@ -595,7 +595,7 @@
       const disp = document.getElementById("windDisplay");
       disp.textContent = "取得中...";
       try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pt.lat}&longitude=${pt.lon}¤t=wind_speed_10m`);
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pt.lat}&longitude=${pt.lon}&current=wind_speed_10m`);
         const data = await res.json();
         const ms = (data.current.wind_speed_10m / 3.6).toFixed(1);
         state.conditions.wind = `${ms} m/s`;
@@ -1148,10 +1148,14 @@
     }
 
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({
-        "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
-      }[s]));
-    }
+  　　return String(str).replace(/[&<>"']/g, s => ({
+    　　"&": "&amp;",
+    　　"<": "&lt;",
+    　　">": "&gt;",
+    　　'"': "&quot;",
+    　　"'": "&#39;"
+  　　}[s]));
+　　}
 
     function escapeAttr(str) {
       return escapeHtml(str);
