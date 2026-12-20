@@ -137,6 +137,14 @@
           <label class="text-[11px] font-bold text-slate-400 block mb-1.5">潮回り</label>
           <div class="grid grid-cols-5 gap-1.5" id="chips-tide"></div>
         </div>
+        <!-- NEW: 釣行予定時間セレクター -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-[11px] font-bold text-slate-400">釣行予定時間</label>
+            <span id="startTimeBadge" class="text-[11px] font-bold text-teal-300 bg-teal-500/10 border border-teal-400/25 px-2 py-0.5 rounded-full">開始: --:--</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5" id="chips-durationHours"></div>
+        </div>
       </div>
 
       <!-- AI Button -->
@@ -176,6 +184,17 @@
         <!-- Top 3 -->
         <div id="aiTop3List" class="space-y-2.5"></div>
 
+        <!-- NEW: おすすめルアーローテーション (タイムライン) -->
+        <div id="aiRotationSection" class="hidden space-y-2 pt-2 border-t border-slate-700/60">
+          <div class="flex items-center justify-between">
+            <div class="text-[11px] font-bold text-teal-300 flex items-center gap-1">
+              <span>⏱</span> おすすめルアーローテーション
+            </div>
+            <span id="aiRotationMeta" class="text-[10px] text-slate-400"></span>
+          </div>
+          <div id="aiRotationList" class="relative pl-4 space-y-2.5 border-l-2 border-teal-500/30 ml-1.5"></div>
+        </div>
+
         <!-- Sources / X Posts -->
         <div id="aiSourcesSection" class="hidden space-y-2 pt-1 border-t border-slate-700/60">
           <div class="text-[11px] font-bold text-sky-300 flex items-center gap-1">
@@ -194,6 +213,17 @@
           <span class="text-[11px] text-slate-400">オフライン対応</span>
         </div>
         <div id="localTop3List" class="space-y-2.5"></div>
+
+        <!-- NEW: オフライン簡易ローテーションタイムライン -->
+        <div class="glass rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-teal-300 flex items-center gap-1.5">
+              <span>⏱</span> おすすめルアーローテーション（即時）
+            </h3>
+            <span id="localRotationMeta" class="text-[10px] text-slate-400"></span>
+          </div>
+          <div id="localRotationList" class="relative pl-4 space-y-2.5 border-l-2 border-teal-500/30 ml-1.5"></div>
+        </div>
       </div>
     </section>
 
@@ -430,6 +460,8 @@
       tide: ["大潮", "中潮", "小潮", "長潮", "若潮"]
     };
 
+    const DURATION_OPTIONS = [1, 2, 3, 4];
+
     let state = {
       lures: [],
       points: [],
@@ -442,17 +474,45 @@
         tide: "中潮",
         wind: "未取得"
       },
+      durationHours: 2,
       firstTeamOnly: false,
       logType: "キャッチ"
     };
 
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+    function getCurrentHHMM() {
+      const now = new Date();
+      return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function formatMinutesToHHMM(totalMinutes) {
+      const wrapped = ((totalMinutes % 1440) + 1440) % 1440;
+      const h = Math.floor(wrapped / 60);
+      const m = wrapped % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function updateStartTimeBadge() {
+      const el = document.getElementById("startTimeBadge");
+      if (el) el.textContent = `開始: ${getCurrentHHMM()}`;
+    }
+
+    function renderDurationChips() {
+      const container = document.getElementById("chips-durationHours");
+      if (!container) return;
+      container.innerHTML = DURATION_OPTIONS.map(h => `
+        <button onclick="selectDuration(${h})"
+          class="chip ${state.durationHours === h ? 'active' : ''} rounded-xl py-2 px-1 text-[11px] font-bold">
+          ${h}時間
+        </button>
+      `).join("");
+      updateStartTimeBadge();
+    }
+
+    function selectDuration(hours) {
+      state.durationHours = hours;
+      saveState();
+      renderDurationChips();
+      renderLocalRotation();
     }
 
     function loadState() {
@@ -656,6 +716,7 @@
 
       if (!ranked.length) {
         list.innerHTML = `<div class="glass rounded-2xl p-4 text-xs text-slate-400 text-center">対象ルアーがありません（1軍設定を確認してください）</div>`;
+        renderLocalRotation();
         return;
       }
 
@@ -678,6 +739,89 @@
           ${renderLureSpecsMini(l)}
         </div>
       `).join("");
+
+      renderLocalRotation();
+    }
+
+    function renderRotationTimeline(containerEl, steps) {
+      if (!Array.isArray(steps) || !steps.length) {
+        containerEl.innerHTML = `<div class="text-xs text-slate-400 py-1">ローテーションデータがありません。</div>`;
+        return;
+      }
+      containerEl.innerHTML = steps.map((step, idx) => {
+        const lure = state.lures.find(l => l.id === step.lureId);
+        const lureName = lure ? lure.name : (step.lureName || "おすすめルアー");
+        const depth = lure?.divingDepth || step.divingDepth || "";
+        const dotColor = idx === 0 ? "bg-teal-400" : idx === steps.length - 1 ? "bg-amber-400" : "bg-sky-400";
+        return `
+          <div class="relative bg-slate-900/75 rounded-xl p-3 border border-slate-700/75 space-y-1.5">
+            <span class="absolute -left-[22px] top-3.5 w-2.5 h-2.5 rounded-full ${dotColor} ring-4 ring-slate-950/90"></span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-teal-500/15 border border-teal-400/30 text-[10px] font-black text-teal-300">${escapeHtml(step.timeSlot || "")}</span>
+              ${step.phase ? `<span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-600/80 text-[10px] font-bold text-slate-200">${escapeHtml(step.phase)}</span>` : ""}
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span class="font-extrabold text-sm text-white">${escapeHtml(lureName)}</span>
+              ${depth ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-[10px] font-bold text-sky-300">${escapeHtml(depth)}</span>` : ""}
+            </div>
+            <p class="text-[11px] leading-relaxed text-slate-300">${escapeHtml(step.strategy || "")}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderLocalRotation() {
+      const meta = document.getElementById("localRotationMeta");
+      const list = document.getElementById("localRotationList");
+      if (!meta || !list) return;
+
+      const active = getActiveLures();
+      if (!active.length) {
+        meta.textContent = "";
+        list.innerHTML = `<div class="text-xs text-slate-400">対象ルアーがありません</div>`;
+        return;
+      }
+
+      const startTime = getCurrentHHMM();
+      const [h, m] = startTime.split(":").map(Number);
+      const startMin = h * 60 + m;
+      const totalMin = (state.durationHours || 2) * 60;
+      meta.textContent = `${startTime}開始 / ${state.durationHours}時間`;
+
+      const pickByRange = (range, fallbackIdx) =>
+        active.find(l => l.range === range) || active[fallbackIdx % active.length];
+
+      const surface = pickByRange("表層", 0);
+      const mid = pickByRange("中層", 1);
+      const follow = active.find(l => l.id !== surface.id && l.id !== mid.id && (l.type === "ワーム・ジグヘッド" || l.type === "シンペン")) || pickByRange("中層", 2);
+      const bottom = pickByRange("ボトム", 3);
+
+      const phases = state.durationHours === 1
+        ? [
+            { phase: "開始・サーチ", lure: surface, strategy: "まずは表層〜水面直下でテンポ良く活性の高い魚を探します。" },
+            { phase: "レンジ下げ", lure: mid, strategy: "反応が薄ければ一段レンジを入れ、ナチュラルに食わせます。" },
+            { phase: "ラスト・締め", lure: bottom, strategy: "ボトム付近やリアクションで最後に1本を絞り出します。" }
+          ]
+        : [
+            { phase: "開始・サーチ", lure: surface, strategy: "まずは表層系で広範囲をサーチ。やる気のある個体を効率よく拾います。" },
+            { phase: "レンジ下げ", lure: mid, strategy: "上に出きらない魚に合わせ、レンジを一段下げてスローに誘います。" },
+            { phase: "フォロー・食わせ", lure: follow, strategy: "波動を変えてスレを回避。ヨレや明暗を丁寧に通します。" },
+            { phase: "ラスト・リアクション", lure: bottom, strategy: "終盤はボトム付近のリフト＆フォール等でリアクションバイトを狙います。" }
+          ];
+
+      const slotMin = Math.floor(totalMin / phases.length);
+      const steps = phases.map((p, idx) => {
+        const s = startMin + idx * slotMin;
+        const e = idx === phases.length - 1 ? startMin + totalMin : s + slotMin;
+        return {
+          timeSlot: `${formatMinutesToHHMM(s)}〜${formatMinutesToHHMM(e)}`,
+          phase: p.phase,
+          lureId: p.lure.id,
+          strategy: p.strategy
+        };
+      });
+
+      renderRotationTimeline(list, steps);
     }
 
     function renderLureSpecsMini(l) {
@@ -699,6 +843,9 @@
       const top3El = document.getElementById("aiTop3List");
       const hitSection = document.getElementById("aiHitLuresSection");
       const hitList = document.getElementById("aiHitLuresList");
+      const rotSection = document.getElementById("aiRotationSection");
+      const rotMeta = document.getElementById("aiRotationMeta");
+      const rotList = document.getElementById("aiRotationList");
       const srcSection = document.getElementById("aiSourcesSection");
       const srcList = document.getElementById("aiSourcesList");
 
@@ -707,6 +854,10 @@
         showToast("提案対象のルアーがありません。ボックスを確認してください。");
         return;
       }
+
+      const startTime = getCurrentHHMM();
+      const durationHours = state.durationHours || 2;
+      updateStartTimeBadge();
 
       btn.disabled = true;
       btn.innerHTML = `<span class="animate-spin">⏳</span><span>Web釣果を検索＆AI分析中...</span>`;
@@ -722,6 +873,8 @@
             bait: state.conditions.bait,
             tide: state.conditions.tide,
             wind: state.conditions.wind,
+            startTime,
+            durationHours,
             lures: activeLures
           })
         });
@@ -769,6 +922,16 @@
           top3El.innerHTML = `<div class="text-xs text-slate-400 text-center py-2">該当するルアー提案が返されませんでした。</div>`;
         }
 
+        // 2.5 AIおすすめルアーローテーション（新規）
+        if (Array.isArray(data.rotation) && data.rotation.length > 0) {
+          rotSection.classList.remove("hidden");
+          rotMeta.textContent = `${startTime}開始 / ${durationHours}時間`;
+          renderRotationTimeline(rotList, data.rotation);
+        } else {
+          rotSection.classList.add("hidden");
+          rotList.innerHTML = "";
+        }
+
         // 3. 参照した釣果記事・X投稿リンク
         if (Array.isArray(data.sources) && data.sources.length > 0) {
           srcSection.classList.remove("hidden");
@@ -799,6 +962,7 @@
         title.textContent = "通信エラー";
         trend.textContent = `Worker への接続に失敗しました: ${err.message}`;
         hitSection.classList.add("hidden");
+        rotSection.classList.add("hidden");
         srcSection.classList.add("hidden");
         top3El.innerHTML = "";
         card.classList.remove("hidden");
@@ -1068,6 +1232,7 @@
     function init() {
       renderLocations();
       renderChips();
+      renderDurationChips();
       renderLures();
       renderLogs();
       renderLocalTop3();
