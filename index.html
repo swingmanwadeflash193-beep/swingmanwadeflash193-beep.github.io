@@ -4,10 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>SEABASS PICK</title>
+  <!-- iPhone ホーム画面追加（PWA）用メタタグ -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SEABASS PICK" />
   <meta name="theme-color" content="#07111a" />
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -16,7 +18,7 @@
     body {
       background: radial-gradient(circle at top right, #0e2a38 0%, #07111a 48%, #040910 100%);
       color: #e6f4f8;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
       -webkit-tap-highlight-color: transparent;
       padding-bottom: calc(84px + env(safe-area-inset-bottom));
     }
@@ -58,15 +60,15 @@
   <!-- Header -->
   <header class="sticky top-0 z-30 glass border-x-0 border-t-0 safe-top px-4 pb-3">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-sky-500 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shadow-teal-500/20">
-          🐟
-        </div>
-        <div>
-          <h1 class="text-base font-extrabold tracking-tight leading-none">
-            SEABASS <span class="text-teal-300">PICK</span>
-          </h1>
-          <p class="text-[11px] text-slate-400 mt-1">AI釣果連携＆ナイトゲームログ</p>
+        <!-- NEW: X 最新タブ直行ボタン + 検索ワードコピー補助 -->
+        <div class="flex gap-2">
+          <button type="button" onclick="openXLatestSearch()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-100 flex items-center justify-center gap-2 active:scale-[0.98] transition">
+            <span class="text-sm font-black">𝕏</span>
+            <span id="xSearchBtnLabel" class="truncate">「涸沼川 シーバス」の最新タブを見る</span>
+          </button>
+          <button type="button" onclick="copyXSearchQuery()" title="検索ワードをコピー" class="px-3 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-teal-300 active:scale-[0.98] transition shrink-0">
+            コピー
+          </button>
         </div>
       </div>
       <div id="headerLureCount" class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-teal-400/30 text-xs font-bold text-teal-300">
@@ -92,7 +94,7 @@
         <div class="flex gap-2">
           <select id="locationSelect" onchange="onLocationChange()" class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-teal-400">
           </select>
-          <button onclick="addFavoritePoint()" class="px-3 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-teal-300 active:scale-95">
+          <button onclick="openAddPointModal()" class="px-3 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-teal-300 active:scale-95">
             ＋追加
           </button>
         </div>
@@ -109,6 +111,12 @@
             </button>
           </div>
         </div>
+
+        <!-- NEW: X 最新タブ直行ボタン -->
+        <button onclick="openXLatestSearch()" class="w-full py-2.5 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-100 flex items-center justify-center gap-2 active:scale-[0.98] transition">
+          <span class="text-sm font-black">𝕏</span>
+          <span id="xSearchBtnLabel">「涸沼川 シーバス」の最新タブを見る</span>
+        </button>
       </div>
 
       <!-- Conditions -->
@@ -157,7 +165,7 @@
           <p id="aiAreaTrend" class="text-xs leading-relaxed text-slate-200"></p>
         </div>
 
-        <!-- Hit Lures from Web (New!) -->
+        <!-- Hit Lures from Web -->
         <div id="aiHitLuresSection" class="hidden space-y-1.5">
           <div class="text-[11px] font-bold text-amber-300 flex items-center gap-1">
             <span>🎯</span> Web釣果で見つかったヒットルアー
@@ -168,7 +176,7 @@
         <!-- Top 3 -->
         <div id="aiTop3List" class="space-y-2.5"></div>
 
-        <!-- Sources / X Posts (New!) -->
+        <!-- Sources / X Posts -->
         <div id="aiSourcesSection" class="hidden space-y-2 pt-1 border-t border-slate-700/60">
           <div class="text-[11px] font-bold text-sky-300 flex items-center gap-1">
             <span>🔗</span> 参照した釣果記事・X投稿（タップで開く）
@@ -192,8 +200,42 @@
     <!-- ==================== TAB 2: ボックス ==================== -->
     <section id="tab-box" class="hidden space-y-4">
       <div class="glass rounded-2xl p-4 space-y-3">
-        <h2 class="text-sm font-extrabold text-teal-300">＋ ルアーをボックスに追加</h2>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-teal-300">＋ ルアーをボックスに追加</h2>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-400/30 font-bold">AI画像認識対応</span>
+        </div>
+
+        <!-- カメラ / 写真ライブラリ AI自動登録 -->
+        <div class="space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <label class="py-2.5 px-3 rounded-xl btn-ai font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition text-center">
+              <span>📷</span>
+              <span>カメラで撮影してAI自動登録</span>
+              <input id="lureCameraInput" type="file" accept="image/*" capture="environment" onchange="handleLurePhotoSelected(event)" class="hidden" />
+            </label>
+            <label class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition text-center">
+              <span>🖼️</span>
+              <span>写真ライブラリから選ぶ</span>
+              <input id="lureLibraryInput" type="file" accept="image/*" onchange="handleLurePhotoSelected(event)" class="hidden" />
+            </label>
+          </div>
+
+          <!-- 撮影画像プレビュー & 解析ステータス -->
+          <div id="lurePhotoPreviewWrap" class="hidden bg-slate-900/80 border border-slate-700/80 rounded-xl p-2.5 flex items-center gap-3">
+            <img id="lurePhotoPreview" src="" alt="選択したルアー写真" class="w-16 h-16 rounded-lg object-cover border border-slate-600 shrink-0" />
+            <div class="flex-1 min-w-0">
+              <div id="lurePhotoStatus" class="text-xs font-bold text-teal-300 flex items-center gap-1.5">
+                <span class="animate-spin">⏳</span> AIがルアーを解析中...
+              </div>
+              <p id="lurePhotoSub" class="text-[11px] text-slate-400 mt-0.5 line-clamp-2">
+                画像からルアー名・潜行レンジ・アクション・使い方を推定して自動入力します。
+              </p>
+            </div>
+            <button type="button" onclick="clearLurePhoto()" class="text-xs text-slate-400 hover:text-white px-2 py-1 shrink-0">×</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
           <input id="lureName" type="text" placeholder="ルアー名 (例: カゲロウ124F)" class="col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-teal-400" />
           <select id="lureType" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm">
             <option value="ミノー">ミノー</option>
@@ -207,6 +249,7 @@
             <option value="中層">中層</option>
             <option value="ボトム">ボトム</option>
           </select>
+          <input id="lureDivingDepth" type="text" placeholder="潜行レンジ (例: 0〜20cm)" class="col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-teal-400" />
           <input id="lureSize" type="text" placeholder="サイズ (例: 124mm / 22g)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
           <select id="lureColor" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm">
             <option value="チャート">チャート</option>
@@ -215,6 +258,8 @@
             <option value="クリア">クリア</option>
             <option value="赤金・ボラ">赤金・ボラ</option>
           </select>
+          <input id="lureAction" type="text" placeholder="アクション特性 (例: 弱ロール・S字系)" class="col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-teal-400" />
+          <textarea id="lureUsage" rows="2" placeholder="おすすめの使い方・出しどころ (例: 明暗の境目をデッドスローで流し込む)" class="col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-teal-400"></textarea>
         </div>
         <button onclick="addLure()" class="w-full py-2.5 rounded-xl bg-teal-500 text-slate-950 font-extrabold text-sm active:scale-[0.98]">
           追加する
@@ -260,6 +305,21 @@
 
   </main>
 
+  <!-- Custom Modal: ポイント追加（prompt/alert不使用） -->
+  <div id="addPointModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl p-4 w-full max-w-sm space-y-3 border-teal-400/30 shadow-2xl">
+      <h3 class="text-sm font-extrabold text-teal-300">📍 お気に入りポイントを追加</h3>
+      <input id="newPointName" type="text" placeholder="例：荒川河口、涸沼本湖" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-teal-400" />
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeAddPointModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">キャンセル</button>
+        <button onclick="saveNewPoint()" class="px-4 py-2 rounded-xl bg-teal-500 text-xs font-extrabold text-slate-950">追加</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Toast Message -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-800/95 border border-teal-400/40 text-xs font-bold text-teal-200 shadow-xl whitespace-nowrap"></div>
+
   <!-- Bottom Nav -->
   <nav class="fixed bottom-0 inset-x-0 z-40 glass border-x-0 border-b-0 safe-bottom">
     <div class="max-w-lg mx-auto grid grid-cols-3 text-center pt-2">
@@ -283,12 +343,78 @@
     const STORAGE_KEY = "seabass_pick_v2";
 
     const DEFAULT_LURES = [
-      { id: "l1", name: "カゲロウ124F", type: "ミノー", range: "表層", size: "124mm / 22g", color: "チャート", firstTeam: true },
-      { id: "l2", name: "ブローウィン140S", type: "ミノー", range: "中層", size: "140mm / 23g", color: "パール", firstTeam: true },
-      { id: "l3", name: "ワスプスラローム80S", type: "シンペン", range: "中層", size: "80mm / 17g", color: "クリア", firstTeam: true },
-      { id: "l4", name: "コアマンVJ-16", type: "ワーム・ジグヘッド", range: "中層", size: "100mm / 16g", color: "ナチュラル", firstTeam: true },
-      { id: "l5", name: "ミニエント57S", type: "バイブ", range: "ボトム", size: "57mm / 11.5g", color: "赤金・ボラ", firstTeam: false },
-      { id: "l6", name: "ガボッツ90", type: "トップ", range: "表層", size: "90mm / 11g", color: "チャート", firstTeam: false }
+      {
+        id: "l1",
+        name: "カゲロウ124F",
+        type: "ミノー",
+        range: "表層",
+        divingDepth: "0〜20cm（水面直下）",
+        size: "124mm / 22g",
+        color: "チャート",
+        action: "強めのウォブンロール〜スロー時は引き波ロール",
+        usage: "ナイトゲームのシャロー・明暗・護岸際。デッドスロー〜スローリトリーブで水面直下を流し込むのが定番。",
+        firstTeam: true
+      },
+      {
+        id: "l2",
+        name: "ブローウィン140S",
+        type: "ミノー",
+        range: "中層",
+        divingDepth: "約100cm前後（ミドル）",
+        size: "140mm / 23g",
+        color: "パール",
+        action: "ダブルアクション（S字軌道＋ワイドウォブンロール）",
+        usage: "爆風時や飛距離が必要なオープンエリア・河口。タダ巻きだけでなくジャークでのリアクションも強力。",
+        firstTeam: true
+      },
+      {
+        id: "l3",
+        name: "ワスプスラローム80S",
+        type: "シンペン",
+        range: "中層",
+        divingDepth: "20〜60cm（表層〜中層）",
+        size: "80mm / 17g",
+        color: "クリア",
+        action: "低速〜中速でのナチュラルなS字スラローム",
+        usage: "イナッコ・ハクが沈みがちなナイトゲームや涸沼・河川のヨレ。水に馴染ませるように流すドリフトで効果絶大。",
+        firstTeam: true
+      },
+      {
+        id: "l4",
+        name: "コアマンVJ-16",
+        type: "ワーム・ジグヘッド",
+        range: "中層",
+        divingDepth: "100〜300cm（中層〜ボトム付近）",
+        size: "100mm / 16g",
+        color: "ナチュラル",
+        action: "千鳥（チドリ）を交えたハイピッチ・マイクロバイブレーション",
+        usage: "デイゲームや流れの速い河口・橋脚周り。一定レンジをキープするタダ巻きでスレたシーバスにも口を使わせる。",
+        firstTeam: true
+      },
+      {
+        id: "l5",
+        name: "ミニエント57S",
+        type: "バイブ",
+        range: "ボトム",
+        divingDepth: "200cm〜ボトム",
+        size: "57mm / 11.5g",
+        color: "赤金・ボラ",
+        action: "タイトバイブレーション＋ダート",
+        usage: "港湾部や橋脚の明暗・壁際。ボトム付近のリフト＆フォールやショートピッチダートでリアクションバイトを誘う。",
+        firstTeam: false
+      },
+      {
+        id: "l6",
+        name: "ガボッツ90",
+        type: "トップ",
+        range: "表層",
+        divingDepth: "0cm（トップウォーター）",
+        size: "90mm / 11g",
+        color: "チャート",
+        action: "スイミングポッパー（ポップ音＋引き波ウォブンロール）",
+        usage: "朝夕マズメやナイトのボイル時。ポッピングで魚を寄せ、そのまま引き波でスローに誘う。",
+        firstTeam: false
+      }
     ];
 
     const DEFAULT_POINTS = [
@@ -320,6 +446,15 @@
       logType: "キャッチ"
     };
 
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -334,12 +469,16 @@
         state.lures = DEFAULT_LURES;
         state.points = DEFAULT_POINTS;
       }
-      if (!state.lures.length) state.lures = DEFAULT_LURES;
-      if (!state.points.length) state.points = DEFAULT_POINTS;
+      if (!Array.isArray(state.lures) || !state.lures.length) state.lures = DEFAULT_LURES;
+      if (!Array.isArray(state.points) || !state.points.length) state.points = DEFAULT_POINTS;
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error("Save failed:", e);
+      }
     }
 
     function renderChips() {
@@ -364,22 +503,106 @@
     function renderLocations() {
       const sel = document.getElementById("locationSelect");
       sel.innerHTML = state.points.map(p =>
-        `<option value="${p.name}" ${p.name === state.selectedLocation ? "selected" : ""}>${p.name}</option>`
+        `<option value="${escapeAttr(p.name)}" ${p.name === state.selectedLocation ? "selected" : ""}>${escapeHtml(p.name)}</option>`
       ).join("");
+    }
+
+    function updateXButtonLabel() {
+      const label = document.getElementById("xSearchBtnLabel");
+      if (label) {
+        label.textContent = `「${state.selectedLocation} シーバス」の最新タブを見る`;
+      }
+    }
+
+    function getXSearchQueryText() {
+      return `${state.selectedLocation} シーバス`;
+    }
+
+    function copyXSearchQuery() {
+      const text = getXSearchQueryText();
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
+        } else {
+          fallbackCopyText(text);
+        }
+        showToast(`「${text}」をコピーしました`);
+      } catch {
+        fallbackCopyText(text);
+        showToast(`「${text}」をコピーしました`);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+
+    function openXLatestSearch() {
+      const rawQuery = getXSearchQueryText();
+      const encodedQuery = encodeURIComponent(rawQuery);
+      const webUrl = `https://x.com/search?q=${encodedQuery}&f=live`;
+
+      // iPhoneホーム画面追加（PWAスタンドアロン）時は動的アンカークリックで外部起動を促す
+      const isStandalone =
+        window.navigator.standalone === true ||
+        (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+
+      if (isStandalone) {
+        const anchor = document.createElement("a");
+        anchor.href = webUrl;
+        anchor.target = "_blank";
+        anchor.rel = "noopener noreferrer";
+        anchor.style.display = "none";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        return;
+      }
+
+      // ブラウザ／プレビューでは window.open を試し、ブロックされたら同一タブ遷移へフォールバック
+      try {
+        const win = window.open(webUrl, "_blank", "noopener,noreferrer");
+        if (!win || win.closed) {
+          window.location.href = webUrl;
+        }
+      } catch {
+        window.location.href = webUrl;
+      }
     }
 
     function onLocationChange() {
       state.selectedLocation = document.getElementById("locationSelect").value;
       saveState();
+      updateXButtonLabel();
     }
 
-    function addFavoritePoint() {
-      const name = prompt("追加するポイント名（例：荒川河口、涸沼本湖）:");
-      if (!name || !name.trim()) return;
-      state.points.push({ name: name.trim(), lat: 35.65, lon: 139.8 });
-      state.selectedLocation = name.trim();
+    function openAddPointModal() {
+      document.getElementById("newPointName").value = "";
+      document.getElementById("addPointModal").classList.remove("hidden");
+    }
+
+    function closeAddPointModal() {
+      document.getElementById("addPointModal").classList.add("hidden");
+    }
+
+    function saveNewPoint() {
+      const name = document.getElementById("newPointName").value.trim();
+      if (!name) return;
+      state.points.push({ name, lat: 35.65, lon: 139.8 });
+      state.selectedLocation = name;
       saveState();
       renderLocations();
+      updateXButtonLabel();
+      closeAddPointModal();
+      showToast(`「${name}」を追加しました`);
     }
 
     async function fetchWeather() {
@@ -387,14 +610,16 @@
       const disp = document.getElementById("windDisplay");
       disp.textContent = "取得中...";
       try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pt.lat}&longitude=${pt.lon}¤t=wind_speed_10m`);
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pt.lat}&longitude=${pt.lon}&current=wind_speed_10m`);
         const data = await res.json();
         const ms = (data.current.wind_speed_10m / 3.6).toFixed(1);
         state.conditions.wind = `${ms} m/s`;
         disp.textContent = state.conditions.wind;
         saveState();
+        showToast("風速を取得しました");
       } catch {
         disp.textContent = "取得失敗";
+        showToast("風速の取得に失敗しました");
       }
     }
 
@@ -435,21 +660,35 @@
       }
 
       list.innerHTML = ranked.map((l, idx) => `
-        <div class="glass rounded-2xl p-3.5 flex items-center justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-1.5 mb-1">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${idx === 0 ? 'bg-teal-400 text-slate-950' : 'bg-slate-700 text-slate-200'}">${idx + 1}位</span>
-              ${l.firstTeam ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">★1軍</span>' : ''}
+        <div class="glass rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${idx === 0 ? 'bg-teal-400 text-slate-950' : 'bg-slate-700 text-slate-200'}">${idx + 1}位</span>
+                ${l.firstTeam ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">★1軍</span>' : ''}
+              </div>
+              <div class="font-extrabold text-sm">${escapeHtml(l.name)}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(l.type)} ・ ${escapeHtml(l.range)} ・ ${escapeHtml(l.size)} ・ ${escapeHtml(l.color)}</div>
             </div>
-            <div class="font-extrabold text-sm">${escapeHtml(l.name)}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">${l.type} ・ ${l.range} ・ ${escapeHtml(l.size)} ・ ${l.color}</div>
+            <div class="text-right shrink-0">
+              <div class="text-[10px] text-slate-400">マッチ度</div>
+              <div class="text-lg font-black text-teal-300 leading-tight">${l.score}%</div>
+            </div>
           </div>
-          <div class="text-right shrink-0">
-            <div class="text-[10px] text-slate-400">マッチ度</div>
-            <div class="text-lg font-black text-teal-300 leading-tight">${l.score}%</div>
-          </div>
+          ${renderLureSpecsMini(l)}
         </div>
       `).join("");
+    }
+
+    function renderLureSpecsMini(l) {
+      if (!l.divingDepth && !l.action && !l.usage) return "";
+      return `
+        <div class="bg-slate-900/65 rounded-xl p-2.5 border border-slate-800/80 space-y-1 text-[11px] leading-snug">
+          ${l.divingDepth ? `<div><span class="text-sky-300 font-bold">潜行レンジ：</span><span class="text-slate-200">${escapeHtml(l.divingDepth)}</span></div>` : ""}
+          ${l.action ? `<div><span class="text-teal-300 font-bold">アクション：</span><span class="text-slate-200">${escapeHtml(l.action)}</span></div>` : ""}
+          ${l.usage ? `<div><span class="text-amber-300 font-bold">使い方：</span><span class="text-slate-300">${escapeHtml(l.usage)}</span></div>` : ""}
+        </div>
+      `;
     }
 
     async function requestAiPick() {
@@ -465,7 +704,7 @@
 
       const activeLures = getActiveLures();
       if (!activeLures.length) {
-        alert("提案対象のルアーがありません。ボックスを確認してください。");
+        showToast("提案対象のルアーがありません。ボックスを確認してください。");
         return;
       }
 
@@ -491,7 +730,7 @@
         title.textContent = `AI提案結果（${state.selectedLocation}）`;
         trend.textContent = data.areaTrend || "傾向データを取得できませんでした。";
 
-        // 1. Webで見つかったヒットルアー（新規）
+        // 1. Webで見つかったヒットルアー
         if (Array.isArray(data.hitLures) && data.hitLures.length > 0) {
           hitSection.classList.remove("hidden");
           hitList.innerHTML = data.hitLures.map(name => `
@@ -515,12 +754,13 @@
                 ? "bg-sky-400 text-slate-950"
                 : "bg-slate-200 text-slate-950";
             return `
-              <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-700/80 space-y-1.5">
+              <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-700/80 space-y-2">
                 <div class="flex items-center gap-2">
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${badgeColor}">AI #${idx + 1}</span>
                   <span class="font-extrabold text-sm text-white">${escapeHtml(lure.name)}</span>
                 </div>
-                <div class="text-[11px] text-slate-400">${lure.type} ・ ${lure.range} ・ ${escapeHtml(lure.size)} ・ ${lure.color}</div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(lure.type)} ・ ${escapeHtml(lure.range)} ・ ${escapeHtml(lure.size)} ・ ${escapeHtml(lure.color)}</div>
+                ${renderLureSpecsMini(lure)}
                 <p class="text-xs leading-relaxed text-slate-200 pt-0.5">${escapeHtml(item.reason || "")}</p>
               </div>
             `;
@@ -529,7 +769,7 @@
           top3El.innerHTML = `<div class="text-xs text-slate-400 text-center py-2">該当するルアー提案が返されませんでした。</div>`;
         }
 
-        // 3. 参照した釣果記事・X投稿リンク（新規）
+        // 3. 参照した釣果記事・X投稿リンク
         if (Array.isArray(data.sources) && data.sources.length > 0) {
           srcSection.classList.remove("hidden");
           srcList.innerHTML = data.sources.map(src => {
@@ -571,23 +811,125 @@
     function renderLures() {
       document.getElementById("headerLureCount").textContent = `${state.lures.length}本`;
       document.getElementById("lureList").innerHTML = state.lures.map(l => `
-        <div class="glass rounded-2xl p-3.5 flex items-center justify-between gap-2">
-          <div>
-            <div class="font-bold text-sm flex items-center gap-1.5">
-              <span>${escapeHtml(l.name)}</span>
-              ${l.firstTeam ? '<span class="text-amber-300 text-xs">★</span>' : ''}
+        <div class="glass rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm flex items-center gap-1.5">
+                <span>${escapeHtml(l.name)}</span>
+                ${l.firstTeam ? '<span class="text-amber-300 text-xs">★</span>' : ''}
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(l.type)} ・ ${escapeHtml(l.range)} ・ ${escapeHtml(l.size)} ・ ${escapeHtml(l.color)}</div>
             </div>
-            <div class="text-[11px] text-slate-400 mt-0.5">${l.type} ・ ${l.range} ・ ${escapeHtml(l.size)} ・ ${l.color}</div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="toggleStar('${escapeAttr(l.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs ${l.firstTeam ? 'text-amber-300' : 'text-slate-500'}">★</button>
+              <button onclick="deleteLure('${escapeAttr(l.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-rose-400">削除</button>
+            </div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="toggleStar('${l.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs ${l.firstTeam ? 'text-amber-300' : 'text-slate-500'}">★</button>
-            <button onclick="deleteLure('${l.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-rose-400">削除</button>
-          </div>
+          ${renderLureSpecsMini(l)}
         </div>
       `).join("");
 
       const logSel = document.getElementById("logLure");
-      logSel.innerHTML = state.lures.map(l => `<option value="${l.id}">${escapeHtml(l.name)}</option>`).join("");
+      logSel.innerHTML = state.lures.map(l => `<option value="${escapeAttr(l.id)}">${escapeHtml(l.name)}</option>`).join("");
+    }
+
+    function clearLurePhoto() {
+      document.getElementById("lurePhotoPreviewWrap").classList.add("hidden");
+      document.getElementById("lurePhotoPreview").src = "";
+      document.getElementById("lureCameraInput").value = "";
+      document.getElementById("lureLibraryInput").value = "";
+    }
+
+    function resizeImageToBase64(file, maxSize = 1024, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSize || height > maxSize) {
+              if (width > height) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              } else {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            const base64 = dataUrl.split(",")[1];
+            resolve({ dataUrl, base64 });
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function setSelectIfExists(selectId, value) {
+      if (!value) return;
+      const sel = document.getElementById(selectId);
+      const exists = Array.from(sel.options).some(opt => opt.value === value);
+      if (exists) sel.value = value;
+    }
+
+    async function handleLurePhotoSelected(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const wrap = document.getElementById("lurePhotoPreviewWrap");
+      const previewImg = document.getElementById("lurePhotoPreview");
+      const statusEl = document.getElementById("lurePhotoStatus");
+      const subEl = document.getElementById("lurePhotoSub");
+
+      wrap.classList.remove("hidden");
+      statusEl.innerHTML = `<span class="animate-spin">⏳</span> AIがルアーを解析中...`;
+      subEl.textContent = "画像をリサイズして解析しています。数秒お待ちください。";
+
+      try {
+        const { dataUrl, base64 } = await resizeImageToBase64(file, 1024, 0.75);
+        previewImg.src = dataUrl;
+
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "identify_lure",
+            imageBase64: base64,
+            mimeType: "image/jpeg"
+          })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+
+        if (data.name) document.getElementById("lureName").value = data.name;
+        setSelectIfExists("lureType", data.type);
+        setSelectIfExists("lureRange", data.range);
+        if (data.divingDepth) document.getElementById("lureDivingDepth").value = data.divingDepth;
+        if (data.size) document.getElementById("lureSize").value = data.size;
+        setSelectIfExists("lureColor", data.color);
+        if (data.action) document.getElementById("lureAction").value = data.action;
+        if (data.usage) document.getElementById("lureUsage").value = data.usage;
+
+        statusEl.innerHTML = `✅ AI解析が完了しました`;
+        subEl.textContent = "下のフォームに自動入力しました。内容を確認・修正して「追加する」を押してください。";
+        showToast("ルアー情報を自動入力しました！");
+      } catch (err) {
+        statusEl.innerHTML = `⚠️ AI解析に失敗しました`;
+        subEl.textContent = `Worker側が identify_lure に対応しているか確認してください (${err.message})`;
+        showToast("画像解析に失敗しました");
+      }
     }
 
     function addLure() {
@@ -598,15 +940,23 @@
         name,
         type: document.getElementById("lureType").value,
         range: document.getElementById("lureRange").value,
+        divingDepth: document.getElementById("lureDivingDepth").value.trim(),
         size: document.getElementById("lureSize").value.trim() || "標準",
         color: document.getElementById("lureColor").value,
+        action: document.getElementById("lureAction").value.trim(),
+        usage: document.getElementById("lureUsage").value.trim(),
         firstTeam: true
       });
       document.getElementById("lureName").value = "";
+      document.getElementById("lureDivingDepth").value = "";
       document.getElementById("lureSize").value = "";
+      document.getElementById("lureAction").value = "";
+      document.getElementById("lureUsage").value = "";
+      clearLurePhoto();
       saveState();
       renderLures();
       renderLocalTop3();
+      showToast(`「${name}」を追加しました`);
     }
 
     function toggleStar(id) {
@@ -618,11 +968,11 @@
     }
 
     function deleteLure(id) {
-      if (!confirm("このルアーを削除しますか？")) return;
       state.lures = state.lures.filter(l => l.id !== id);
       saveState();
       renderLures();
       renderLocalTop3();
+      showToast("ルアーを削除しました");
     }
 
     function setLogType(type) {
@@ -648,6 +998,7 @@
       document.getElementById("logMemo").value = "";
       saveState();
       renderLogs();
+      showToast("ログを保存しました");
     }
 
     function renderLogs() {
@@ -659,8 +1010,8 @@
       el.innerHTML = state.logs.map(g => `
         <div class="glass rounded-2xl p-3.5 space-y-1">
           <div class="flex items-center justify-between text-[11px]">
-            <span class="font-bold ${g.type === 'キャッチ' ? 'text-emerald-400' : g.type === 'バラシ' ? 'text-rose-400' : 'text-amber-300'}">${g.type}${g.size ? ` ${g.size}cm` : ''}</span>
-            <span class="text-slate-400">${g.date} ・ ${escapeHtml(g.location)}</span>
+            <span class="font-bold ${g.type === 'キャッチ' ? 'text-emerald-400' : g.type === 'バラシ' ? 'text-rose-400' : 'text-amber-300'}">${escapeHtml(g.type)}${g.size ? ` ${escapeHtml(g.size)}cm` : ''}</span>
+            <span class="text-slate-400">${escapeHtml(g.date)} ・ ${escapeHtml(g.location)}</span>
           </div>
           <div class="font-bold text-sm">${escapeHtml(g.lureName)}</div>
           ${g.memo ? `<div class="text-xs text-slate-300">${escapeHtml(g.memo)}</div>` : ""}
@@ -674,6 +1025,7 @@
       a.href = URL.createObjectURL(blob);
       a.download = "seabass-pick-backup.json";
       a.click();
+      showToast("JSONを書き出しました");
     }
 
     function importData(e) {
@@ -685,9 +1037,9 @@
           state = { ...state, ...JSON.parse(reader.result) };
           saveState();
           init();
-          alert("復元しました！");
+          showToast("データを復元しました！");
         } catch {
-          alert("ファイルの読み込みに失敗しました。");
+          showToast("ファイルの読み込みに失敗しました");
         }
       };
       reader.readAsText(file);
@@ -705,7 +1057,7 @@
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, s => ({
-        "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[s]));
     }
 
@@ -719,6 +1071,7 @@
       renderLures();
       renderLogs();
       renderLocalTop3();
+      updateXButtonLabel();
       document.getElementById("windDisplay").textContent = state.conditions.wind;
       document.getElementById("firstTeamToggle").textContent = `★ 1軍のみ: ${state.firstTeamOnly ? "ON" : "OFF"}`;
     }
