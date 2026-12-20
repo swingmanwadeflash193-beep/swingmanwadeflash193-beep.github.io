@@ -10,9 +10,7 @@
   <meta name="theme-color" content="#07111a" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      color-scheme: dark;
-    }
+    :root { color-scheme: dark; }
     body {
       background: radial-gradient(circle at top right, #0e2a38 0%, #07111a 48%, #040910 100%);
       color: #e6f4f8;
@@ -42,64 +40,39 @@
       color: #031520;
       box-shadow: 0 8px 24px rgba(45, 212, 191, 0.28);
     }
-    .btn-ai:disabled {
-      opacity: 0.65;
-    }
-    .safe-top {
-      padding-top: max(14px, env(safe-area-inset-top));
-    }
-    .safe-bottom {
-      padding-bottom: max(10px, env(safe-area-inset-bottom));
-    }
+    .btn-ai:disabled { opacity: 0.65; }
+    .safe-top { padding-top: max(14px, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
   </style>
 </head>
 <body class="min-h-screen antialiased">
 
-  <!-- デバッグ用エラーバナー（原因特定後に消してOK） -->
   <div id="debugErrorBanner" class="hidden fixed top-16 inset-x-3 z-50 max-w-lg mx-auto rounded-xl bg-rose-950/95 border border-rose-400 text-rose-100 p-3 text-xs font-mono break-all shadow-xl"></div>
 
-  <!-- Header -->
   <header class="sticky top-0 z-30 glass border-x-0 border-t-0 safe-top px-4 pb-3">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-sky-500 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shadow-teal-500/20">
-          🐟
-        </div>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-sky-500 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shadow-teal-500/20">🐟</div>
         <div>
-          <h1 class="text-base font-extrabold tracking-tight leading-none">
-            SEABASS <span class="text-teal-300">PICK</span>
-          </h1>
+          <h1 class="text-base font-extrabold tracking-tight leading-none">SEABASS <span class="text-teal-300">PICK</span></h1>
           <p class="text-[11px] text-slate-400 mt-1">AI釣果連携＆ナイトゲームログ</p>
         </div>
       </div>
-      <div id="headerLureCount" class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-teal-400/30 text-xs font-bold text-teal-300">
-        0本
-      </div>
+      <div id="headerLureCount" class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-teal-400/30 text-xs font-bold text-teal-300">0本</div>
     </div>
   </header>
 
   <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
-
-    <!-- ==================== TAB 1: 今はこれ！ ==================== -->
     <section id="tab-pick" class="space-y-4">
-
-      <!-- Point & Weather -->
       <div class="glass rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-teal-300 tracking-wide">📍 ポイント・状況</span>
-          <button type="button" onclick="fetchWeather()" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-sky-300 active:scale-95">
-            🌤 風速を取得
-          </button>
+          <button type="button" data-action="fetch-weather" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-sky-300 active:scale-95">🌤 風速を取得</button>
         </div>
-
         <div class="flex gap-2">
-          <select id="locationSelect" onchange="onLocationChange()" class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-teal-400">
-          </select>
-          <button type="button" onclick="addFavoritePoint()" class="px-3 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-teal-300 active:scale-95">
-            ＋追加
-          </button>
+          <select id="locationSelect" class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-teal-400"></select>
+          <button type="button" data-action="add-point" class="px-3 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-teal-300 active:scale-95">＋追加</button>
         </div>
-
         <div class="grid grid-cols-2 gap-2.5 pt-0.5">
           <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
             <div class="text-[10px] text-slate-400">風速（Open-Meteo）</div>
@@ -107,20 +80,15 @@
           </div>
           <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
             <div class="text-[10px] text-slate-400">対象ボックス</div>
-            <button type="button" onclick="toggleFirstTeamOnly()" id="firstTeamToggle" class="text-sm font-bold text-amber-300 mt-0.5 flex items-center gap-1">
-              ★ 1軍のみ: OFF
-            </button>
+            <button type="button" data-action="toggle-first-team" id="firstTeamToggle" class="text-sm font-bold text-amber-300 mt-0.5 flex items-center gap-1">★ 1軍のみ: OFF</button>
           </div>
         </div>
-
-        <!-- X 最新タブ直行ボタン (iOS Safari / PWA standalone 対応) -->
-        <button type="button" onclick="openXLatestSearch()" class="w-full py-2.5 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-100 flex items-center justify-center gap-2 active:scale-[0.98] transition">
+        <button type="button" data-action="open-x" class="w-full py-2.5 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-100 flex items-center justify-center gap-2 active:scale-[0.98] transition">
           <span class="text-sm font-black">𝕏</span>
           <span id="xSearchBtnLabel">「涸沼川 シーバス」の最新タブを見る</span>
         </button>
       </div>
 
-      <!-- Conditions & Duration -->
       <div class="glass rounded-2xl p-4 space-y-3.5">
         <div>
           <label class="text-[11px] font-bold text-slate-400 block mb-1.5">時間帯</label>
@@ -147,18 +115,15 @@
         </div>
       </div>
 
-      <!-- X釣果スクショ添付 -->
       <div class="glass rounded-2xl p-3.5 space-y-2.5 border-sky-400/25">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-sky-300">📸 Xの釣果スクショを反映（任意）</span>
-          <button type="button" id="clearScreenshotBtn" onclick="clearCatchScreenshot()" class="hidden text-[11px] text-rose-400 font-bold px-2 py-0.5">削除</button>
+          <button type="button" data-action="clear-screenshot" id="clearScreenshotBtn" class="hidden text-[11px] text-rose-400 font-bold px-2 py-0.5">削除</button>
         </div>
-        <div class="flex items-center gap-2.5">
-          <label class="flex-1 py-2 px-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 text-center cursor-pointer active:scale-[0.98] transition">
-            🖼️ スクショを選択して反映
-            <input type="file" accept="image/*" onchange="handleCatchScreenshot(event)" class="hidden" />
-          </label>
-        </div>
+        <label class="block w-full py-2 px-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 text-center cursor-pointer active:scale-[0.98] transition">
+          🖼️ スクショを選択して反映
+          <input id="catchScreenshotInput" type="file" accept="image/*" class="hidden" />
+        </label>
         <div id="catchScreenshotPreview" class="hidden items-center gap-2.5 bg-slate-900/80 rounded-xl p-2 border border-sky-500/30">
           <img id="catchScreenshotImg" src="" alt="X釣果スクショ" class="w-14 h-14 object-cover rounded-lg border border-slate-700 shrink-0" />
           <div class="text-[11px] text-slate-300 leading-snug">
@@ -168,111 +133,73 @@
         </div>
       </div>
 
-      <!-- AI Button -->
-      <button type="button" id="aiPickBtn" onclick="requestAiPick()" class="w-full btn-ai rounded-2xl py-3.5 px-4 font-extrabold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
-        <span>🤖</span>
-        <span>最新釣果をWeb検索してAI提案</span>
+      <button type="button" data-action="ai-pick" id="aiPickBtn" class="w-full btn-ai rounded-2xl py-3.5 px-4 font-extrabold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
+        <span>🤖</span><span>最新釣果をWeb検索してAI提案</span>
       </button>
 
-      <!-- AI Result Card -->
       <div id="aiResultCard" class="hidden glass rounded-2xl p-4 space-y-4 border-teal-400/40 shadow-lg shadow-teal-950/50">
         <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="text-base">🤖</span>
-            <h2 id="aiResultTitle" class="text-sm font-extrabold text-teal-300">AI提案結果</h2>
-          </div>
-          <button type="button" onclick="document.getElementById('aiResultCard').classList.add('hidden')" class="text-xs text-slate-400 hover:text-white px-2 py-1">
-            閉じる
-          </button>
+          <div class="flex items-center gap-2"><span>🤖</span><h2 id="aiResultTitle" class="text-sm font-extrabold text-teal-300">AI提案結果</h2></div>
+          <button type="button" data-action="close-ai" class="text-xs text-slate-400 hover:text-white px-2 py-1">閉じる</button>
         </div>
-
-        <!-- Area Trend -->
         <div class="bg-slate-900/75 rounded-xl p-3 border border-teal-500/20">
-          <div class="text-[11px] font-bold text-teal-300 mb-1 flex items-center gap-1">
-            <span>🌐</span> 直近のエリア釣果傾向
-          </div>
+          <div class="text-[11px] font-bold text-teal-300 mb-1">🌐 直近のエリア釣果傾向</div>
           <p id="aiAreaTrend" class="text-xs leading-relaxed text-slate-200"></p>
         </div>
-
-        <!-- Hit Lures from Web / Screenshot -->
         <div id="aiHitLuresSection" class="hidden space-y-1.5">
-          <div class="text-[11px] font-bold text-amber-300 flex items-center gap-1">
-            <span>🎯</span> 釣果情報で見つかったヒットルアー
-          </div>
+          <div class="text-[11px] font-bold text-amber-300">🎯 釣果情報で見つかったヒットルアー</div>
           <div id="aiHitLuresList" class="flex flex-wrap gap-1.5"></div>
         </div>
-
-        <!-- AI Top 3 -->
         <div class="space-y-2">
           <div class="text-[11px] font-bold text-teal-300">🏆 AIおすすめ Top 3</div>
           <div id="aiTop3List" class="space-y-2.5"></div>
         </div>
-
-        <!-- AI Rotation Timeline -->
         <div id="aiRotationSection" class="hidden space-y-2.5 pt-2 border-t border-slate-700/60">
           <div class="flex items-center justify-between">
-            <div class="text-[11px] font-bold text-sky-300 flex items-center gap-1">
-              <span>⏱</span> AIルアーローテーション計画
-            </div>
+            <div class="text-[11px] font-bold text-sky-300">⏱ AIルアーローテーション計画</div>
             <span id="aiRotationMeta" class="text-[10px] text-slate-400"></span>
           </div>
           <div id="aiRotationList" class="space-y-2.5"></div>
         </div>
-
-        <!-- Sources / X Posts -->
         <div id="aiSourcesSection" class="hidden space-y-2 pt-2 border-t border-slate-700/60">
-          <div class="text-[11px] font-bold text-sky-300 flex items-center gap-1">
-            <span>🔗</span> 参照した釣果記事・X投稿（タップで開く）
-          </div>
+          <div class="text-[11px] font-bold text-sky-300">🔗 参照した釣果記事・X投稿（タップで開く）</div>
           <div id="aiSourcesList" class="space-y-2"></div>
         </div>
       </div>
 
-      <!-- Offline Score Top 3 -->
       <div class="space-y-2.5 pt-1">
         <div class="flex items-center justify-between px-1">
-          <h2 class="text-sm font-extrabold flex items-center gap-1.5">
-            <span class="text-amber-400">⚡</span> 即時スコア提案 Top 3
-          </h2>
+          <h2 class="text-sm font-extrabold flex items-center gap-1.5"><span class="text-amber-400">⚡</span> 即時スコア提案 Top 3</h2>
           <span class="text-[11px] text-slate-400">オフライン対応</span>
         </div>
         <div id="localTop3List" class="space-y-2.5"></div>
       </div>
 
-      <!-- Offline Rotation Timeline -->
       <div class="space-y-2.5 pt-1">
         <div class="flex items-center justify-between px-1">
-          <h2 class="text-sm font-extrabold flex items-center gap-1.5">
-            <span class="text-sky-400">⏱</span> 即時ローテーション計画
-          </h2>
+          <h2 class="text-sm font-extrabold flex items-center gap-1.5"><span class="text-sky-400">⏱</span> 即時ローテーション計画</h2>
           <span id="localRotationMeta" class="text-[11px] text-slate-400"></span>
         </div>
         <div id="localRotationList" class="space-y-2.5"></div>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: ボックス ==================== -->
     <section id="tab-box" class="hidden space-y-4">
-      <!-- AI Camera / Photo Registration -->
       <div class="glass rounded-2xl p-4 space-y-3 border-teal-400/30">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-extrabold text-teal-300">📷 写真からAI自動登録</h2>
           <span class="text-[10px] px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-400/30">Gemini Vision</span>
         </div>
-        <p class="text-[11px] text-slate-400 leading-relaxed">
-          ルアー本体やパッケージを撮ると、名前・潜行レンジ・アクション・使い方を自動で入力します。
-        </p>
         <div class="grid grid-cols-2 gap-2">
-          <label class="py-2.5 px-3 rounded-xl bg-teal-500 text-slate-950 font-extrabold text-xs text-center cursor-pointer active:scale-[0.98] transition flex items-center justify-center gap-1.5">
-            <span>📷</span><span>カメラで撮影</span>
-            <input type="file" accept="image/*" capture="environment" onchange="handleLurePhoto(event)" class="hidden" />
+          <label class="py-2.5 px-3 rounded-xl bg-teal-500 text-slate-950 font-extrabold text-xs text-center cursor-pointer">
+            📷 カメラで撮影
+            <input id="lureCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
           </label>
-          <label class="py-2.5 px-3 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 font-bold text-xs text-center cursor-pointer active:scale-[0.98] transition flex items-center justify-center gap-1.5">
-            <span>🖼️</span><span>写真から選ぶ</span>
-            <input type="file" accept="image/*" onchange="handleLurePhoto(event)" class="hidden" />
+          <label class="py-2.5 px-3 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 font-bold text-xs text-center cursor-pointer">
+            🖼️ 写真から選ぶ
+            <input id="lureLibraryInput" type="file" accept="image/*" class="hidden" />
           </label>
         </div>
-
         <div id="photoPreviewWrap" class="hidden items-center gap-3 bg-slate-900/80 rounded-xl p-2.5 border border-slate-700/80">
           <img id="photoPreviewImg" src="" alt="preview" class="w-14 h-14 object-cover rounded-lg border border-slate-700 shrink-0" />
           <div class="text-xs flex-1">
@@ -282,1010 +209,533 @@
         </div>
       </div>
 
-      <!-- Manual / Confirmed Form -->
       <div class="glass rounded-2xl p-4 space-y-3">
         <h2 class="text-sm font-extrabold text-teal-300">＋ ルアーをボックスに追加</h2>
         <div class="grid grid-cols-2 gap-2">
-          <input id="lureName" type="text" placeholder="ルアー名 (例: カゲロウ124F)" class="col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-teal-400" />
+          <input id="lureName" type="text" placeholder="ルアー名 (例: カゲロウ124F)" class="col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
           <select id="lureType" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm">
-            <option value="ミノー">ミノー</option>
-            <option value="シンペン">シンペン</option>
-            <option value="バイブ">バイブ</option>
-            <option value="ワーム・ジグヘッド">ワーム・ジグヘッド</option>
-            <option value="トップ">トップ</option>
+            <option value="ミノー">ミノー</option><option value="シンペン">シンペン</option><option value="バイブ">バイブ</option><option value="ワーム・ジグヘッド">ワーム・ジグヘッド</option><option value="トップ">トップ</option>
           </select>
           <select id="lureRange" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm">
-            <option value="表層">表層</option>
-            <option value="中層">中層</option>
-            <option value="ボトム">ボトム</option>
+            <option value="表層">表層</option><option value="中層">中層</option><option value="ボトム">ボトム</option>
           </select>
-          <input id="lureDivingDepth" type="text" placeholder="潜行レンジ (例: 0〜20cm)" class="col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-teal-400" />
+          <input id="lureDivingDepth" type="text" placeholder="潜行レンジ (例: 0〜20cm)" class="col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
           <input id="lureSize" type="text" placeholder="サイズ (例: 124mm / 22g)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
           <select id="lureColor" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm">
-            <option value="チャート">チャート</option>
-            <option value="パール">パール</option>
-            <option value="ナチュラル">ナチュラル</option>
-            <option value="クリア">クリア</option>
-            <option value="赤金・ボラ">赤金・ボラ</option>
+            <option value="チャート">チャート</option><option value="パール">パール</option><option value="ナチュラル">ナチュラル</option><option value="クリア">クリア</option><option value="赤金・ボラ">赤金・ボラ</option>
           </select>
-          <input id="lureAction" type="text" placeholder="アクション (例: ナチュラルウォブンロール)" class="col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-teal-400" />
-          <textarea id="lureUsage" rows="2" placeholder="おすすめの使い方・出しどころ" class="col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-teal-400"></textarea>
+          <input id="lureAction" type="text" placeholder="アクション" class="col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+          <textarea id="lureUsage" rows="2" placeholder="おすすめの使い方・出しどころ" class="col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
         </div>
-        <button type="button" onclick="addLure()" class="w-full py-2.5 rounded-xl bg-teal-500 text-slate-950 font-extrabold text-sm active:scale-[0.98]">
-          ボックスに追加する
-        </button>
+        <button type="button" data-action="add-lure" class="w-full py-2.5 rounded-xl bg-teal-500 text-slate-950 font-extrabold text-sm">ボックスに追加する</button>
       </div>
-
       <div id="lureList" class="space-y-2.5"></div>
     </section>
 
-    <!-- ==================== TAB 3: 釣果ログ ==================== -->
     <section id="tab-log" class="hidden space-y-4">
       <div class="glass rounded-2xl p-4 space-y-3">
         <h2 class="text-sm font-extrabold text-teal-300">📝 釣果・反応を記録</h2>
         <div class="grid grid-cols-3 gap-2">
-          <button type="button" onclick="setLogType('キャッチ')" data-logtype="キャッチ" class="logtype-btn chip active rounded-xl py-2 text-xs font-bold">キャッチ</button>
-          <button type="button" onclick="setLogType('バラシ')" data-logtype="バラシ" class="logtype-btn chip rounded-xl py-2 text-xs font-bold">バラシ</button>
-          <button type="button" onclick="setLogType('バイト')" data-logtype="バイト" class="logtype-btn chip rounded-xl py-2 text-xs font-bold">バイト</button>
+          <button type="button" data-logtype="キャッチ" class="logtype-btn chip active rounded-xl py-2 text-xs font-bold">キャッチ</button>
+          <button type="button" data-logtype="バラシ" class="logtype-btn chip rounded-xl py-2 text-xs font-bold">バラシ</button>
+          <button type="button" data-logtype="バイト" class="logtype-btn chip rounded-xl py-2 text-xs font-bold">バイト</button>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <select id="logLure" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm"></select>
           <input id="logSize" type="number" placeholder="サイズ(cm)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
         </div>
-        <input id="logMemo" type="text" placeholder="メモ（レンジ・リトリーブ速度など）" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
-        <button type="button" onclick="addLog()" class="w-full py-2.5 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-sm active:scale-[0.98]">
-          ログを保存
-        </button>
+        <input id="logMemo" type="text" placeholder="メモ" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <button type="button" data-action="add-log" class="w-full py-2.5 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-sm">ログを保存</button>
       </div>
-
-      <!-- Backup / Restore -->
       <div class="glass rounded-2xl p-3 flex items-center justify-between gap-2">
         <span class="text-xs text-slate-400">データ管理（JSON）</span>
         <div class="flex gap-2">
-          <button type="button" onclick="exportData()" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-teal-300">書き出し</button>
+          <button type="button" data-action="export-data" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-teal-300">書き出し</button>
           <label class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-sky-300 cursor-pointer">
-            復元
-            <input type="file" accept="application/json" onchange="importData(event)" class="hidden" />
+            復元<input id="importJsonInput" type="file" accept="application/json" class="hidden" />
           </label>
         </div>
       </div>
-
       <div id="logList" class="space-y-2.5"></div>
     </section>
-
   </main>
 
-  <!-- Bottom Nav -->
   <nav class="fixed bottom-0 inset-x-0 z-40 glass border-x-0 border-b-0 safe-bottom">
     <div class="max-w-lg mx-auto grid grid-cols-3 text-center pt-2">
-      <button type="button" onclick="switchTab('pick')" id="nav-pick" class="py-1 flex flex-col items-center gap-0.5 text-teal-300 font-bold">
-        <span class="text-lg leading-none">✨</span>
-        <span class="text-[10px]">今はこれ！</span>
-      </button>
-      <button type="button" onclick="switchTab('box')" id="nav-box" class="py-1 flex flex-col items-center gap-0.5 text-slate-400">
-        <span class="text-lg leading-none">🧰</span>
-        <span class="text-[10px]">ボックス</span>
-      </button>
-      <button type="button" onclick="switchTab('log')" id="nav-log" class="py-1 flex flex-col items-center gap-0.5 text-slate-400">
-        <span class="text-lg leading-none">📋</span>
-        <span class="text-[10px]">釣果ログ</span>
-      </button>
+      <button type="button" data-tab="pick" id="nav-pick" class="py-1 flex flex-col items-center gap-0.5 text-teal-300 font-bold"><span class="text-lg leading-none">✨</span><span class="text-[10px]">今はこれ！</span></button>
+      <button type="button" data-tab="box" id="nav-box" class="py-1 flex flex-col items-center gap-0.5 text-slate-400"><span class="text-lg leading-none">🧰</span><span class="text-[10px]">ボックス</span></button>
+      <button type="button" data-tab="log" id="nav-log" class="py-1 flex flex-col items-center gap-0.5 text-slate-400"><span class="text-lg leading-none">📋</span><span class="text-[10px]">釣果ログ</span></button>
     </div>
   </nav>
 
   <script>
-    window.addEventListener("error", (e) => {
-      const b = document.getElementById("debugErrorBanner");
-      if (b) {
-        b.classList.remove("hidden");
-        b.textContent = `JS Error: ${e.message} (line ${e.lineno})`;
-      }
-    });
-    window.addEventListener("unhandledrejection", (e) => {
-      const b = document.getElementById("debugErrorBanner");
-      if (b) {
-        b.classList.remove("hidden");
-        b.textContent = `Promise Error: ${e.reason?.message || e.reason}`;
-      }
-    });
-
-    const WORKER_URL = "https://seabass-ai.swingman-wade-flash-193.workers.dev/";
-    const STORAGE_KEY = "seabass_pick_v3";
-
-    const DEFAULT_LURES = [
-      {
-        id: "l1",
-        name: "カゲロウ124F",
-        type: "ミノー",
-        range: "表層",
-        divingDepth: "0〜20cm（水面直下）",
-        size: "124mm / 22g",
-        color: "チャート",
-        action: "ロール主体のナチュラルウォブンロール",
-        usage: "明暗やドリフトで表層をデッドスロー。広範囲のパイロットルアーとして最適。",
-        firstTeam: true
-      },
-      {
-        id: "l2",
-        name: "コモモSF-125",
-        type: "ミノー",
-        range: "表層",
-        divingDepth: "0〜30cm（表層）",
-        size: "125mm / 18g",
-        color: "パール",
-        action: "タイトなローリングアクション",
-        usage: "カゲロウより少し波動を抑えたい時や、浅瀬のシャローエリアを丁寧に引くのに有効。",
-        firstTeam: true
-      },
-      {
-        id: "l3",
-        name: "ブローウィン140S",
-        type: "ミノー",
-        range: "中層",
-        divingDepth: "80〜120cm",
-        size: "140mm / 23g",
-        color: "パール",
-        action: "Wアクション（タイトウォブリング＋S字軌道）",
-        usage: "風が強い日や流れが速い状況でレンジを入れつつジャーキング＆ただ巻きで誘う。",
-        firstTeam: true
-      },
-      {
-        id: "l4",
-        name: "ワスプスラローム80S",
-        type: "シンペン",
-        range: "中層",
-        divingDepth: "30〜80cm",
-        size: "80mm / 17g",
-        color: "クリア",
-        action: "タイトなスラローム・S字アクション",
-        usage: "水面に出きらない時、水に馴染ませるように流し込むとバイトが出やすい。",
-        firstTeam: true
-      },
-      {
-        id: "l5",
-        name: "コアマンVJ-16",
-        type: "ワーム・ジグヘッド",
-        range: "中層",
-        divingDepth: "100〜250cm",
-        size: "100mm / 16g",
-        color: "ナチュラル",
-        action: "微振動パニックアクション",
-        usage: "スレた魚への食わせ・フォロー役。中層からやや下を一定速度でただ巻き。",
-        firstTeam: true
-      },
-      {
-        id: "l6",
-        name: "ミニエント57S",
-        type: "バイブ",
-        range: "ボトム",
-        divingDepth: "ボトム〜中層",
-        size: "57mm / 11.5g",
-        color: "赤金・ボラ",
-        action: "ハイピッチタイトバイブ＋ダート",
-        usage: "低水温期やハゼ意識のボトム攻略。リフト＆フォールでリアクションバイトを誘う。",
-        firstTeam: false
-      },
-      {
-        id: "l7",
-        name: "ガボッツ90",
-        type: "トップ",
-        range: "表層",
-        divingDepth: "0cm（水面）",
-        size: "90mm / 11g",
-        color: "チャート",
-        action: "ポッピング＋水面引き波スイミング",
-        usage: "ベイトが水面でざわついている時や、高活性な個体へのアピールに。",
-        firstTeam: false
-      }
-    ];
-
-    const DEFAULT_POINTS = [
-      { name: "涸沼川", lat: 36.2895, lon: 140.5175 },
-      { name: "東京湾・お台場周辺", lat: 35.6258, lon: 139.7751 },
-      { name: "旧江戸川河口", lat: 35.6396, lon: 139.8744 }
-    ];
-
-    const OPTIONS = {
-      timeOfDay: ["朝マズメ", "デイ", "夕マズメ", "ナイト"],
-      water: ["クリア", "笹濁り", "濁り", "赤潮"],
-      bait: ["イワシ", "イナッコ", "バチ", "ハゼ", "不明"],
-      tide: ["大潮", "中潮", "小潮", "長潮", "若潮"]
-    };
-
-    const DURATION_OPTIONS = [
-      { hours: 1, label: "1時間", steps: 3 },
-      { hours: 2, label: "2時間", steps: 4 },
-      { hours: 3, label: "3時間", steps: 5 },
-      { hours: 4, label: "4時間", steps: 6 }
-    ];
-
-    let state = {
-      lures: [],
-      points: [],
-      logs: [],
-      selectedLocation: "涸沼川",
-      conditions: {
-        timeOfDay: "ナイト",
-        water: "笹濁り",
-        bait: "イナッコ",
-        tide: "中潮",
-        wind: "未取得"
-      },
-      durationHours: 2,
-      firstTeamOnly: false,
-      logType: "キャッチ"
-    };
-
-    let catchScreenshot = { base64: null, mimeType: "image/jpeg" };
-
-    function getCurrentTimeHHMM() {
-      const now = new Date();
-      return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-    }
-
-    function formatMinutesToHHMM(totalMin) {
-      const m = ((totalMin % 1440) + 1440) % 1440;
-      const h = Math.floor(m / 60);
-      const min = m % 60;
-      return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
-    }
-
-    function getStepCount(hours) {
-      const h = Number(hours) || 2;
-      if (h <= 1) return 3;
-      if (h === 2) return 4;
-      if (h === 3) return 5;
-      return 6;
-    }
-
-    function loadState() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          state = {
-            ...state,
-            ...parsed,
-            conditions: { ...state.conditions, ...(parsed?.conditions || {}) }
-          };
-        } else {
-          state.lures = DEFAULT_LURES;
-          state.points = DEFAULT_POINTS;
-        }
-      } catch {
-        state.lures = DEFAULT_LURES;
-        state.points = DEFAULT_POINTS;
-      }
-      if (!Array.isArray(state.lures) || !state.lures.length) state.lures = DEFAULT_LURES;
-      if (!Array.isArray(state.points) || !state.points.length) state.points = DEFAULT_POINTS;
-      if (!Array.isArray(state.logs)) state.logs = [];
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {
-        // iOS制限時はメモリ上のみで継続
-      }
-    }
-
-    function renderChips() {
-      Object.entries(OPTIONS).forEach(([key, values]) => {
-        const container = document.getElementById(`chips-${key}`);
-        if (!container) return;
-        container.innerHTML = values.map(v => `
-          <button type="button" onclick="selectCondition('${key}', '${v}')"
-            class="chip ${state.conditions[key] === v ? 'active' : ''} rounded-xl py-2 px-1 text-[11px] font-bold truncate">
-            ${v}
-          </button>
-        `).join("");
-      });
-
-      const durContainer = document.getElementById("chips-duration");
-      if (durContainer) {
-        durContainer.innerHTML = DURATION_OPTIONS.map(d => `
-          <button type="button" onclick="selectDuration(${d.hours})"
-            class="chip ${state.durationHours === d.hours ? 'active' : ''} rounded-xl py-1.5 px-1 text-center">
-            <div class="text-[11px] font-extrabold">${d.label}</div>
-            <div class="text-[9px] opacity-75">${d.steps}ステップ</div>
-          </button>
-        `).join("");
-      }
-
-      const startEl = document.getElementById("startTimeDisplay");
-      if (startEl) startEl.textContent = `開始: ${getCurrentTimeHHMM()}`;
-    }
-
-    function selectCondition(key, value) {
-      state.conditions[key] = value;
-      saveState();
-      renderChips();
-      renderLocalTop3();
-      renderLocalRotation();
-    }
-
-    function selectDuration(hours) {
-      state.durationHours = hours;
-      saveState();
-      renderChips();
-      renderLocalRotation();
-    }
-
-    function renderLocations() {
-      const sel = document.getElementById("locationSelect");
-      if (!sel) return;
-      sel.innerHTML = state.points.map(p =>
-        `<option value="${escapeAttr(p.name)}" ${p.name === state.selectedLocation ? "selected" : ""}>${escapeHtml(p.name)}</option>`
-      ).join("");
-      updateXButtonLabel();
-    }
-
-    function onLocationChange() {
-      state.selectedLocation = document.getElementById("locationSelect").value;
-      saveState();
-      updateXButtonLabel();
-    }
-
-    function updateXButtonLabel() {
-      const label = document.getElementById("xSearchBtnLabel");
-      if (label) {
-        label.textContent = `「${state.selectedLocation} シーバス」の最新タブを見る`;
-      }
-    }
-
-    function openXLatestSearch() {
-      const query = encodeURIComponent(`${state.selectedLocation} シーバス`);
-      const webUrl = `https://x.com/search?q=${query}&f=live`;
-
-      const isStandalone =
-        window.navigator.standalone === true ||
-        window.matchMedia("(display-mode: standalone)").matches;
-
-      if (isStandalone) {
-        const a = document.createElement("a");
-        a.href = webUrl;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        return;
-      }
-
-      const win = window.open(webUrl, "_blank", "noopener,noreferrer");
-      if (!win) {
-        window.location.href = webUrl;
-      }
-    }
-
-    function addFavoritePoint() {
-      const name = prompt("追加するポイント名（例：荒川河口、涸沼本湖）:");
-      if (!name || !name.trim()) return;
-      state.points.push({ name: name.trim(), lat: 35.65, lon: 139.8 });
-      state.selectedLocation = name.trim();
-      saveState();
-      renderLocations();
-    }
-
-    async function fetchWeather() {
-      const pt = state.points.find(p => p.name === state.selectedLocation) || state.points[0];
-      const disp = document.getElementById("windDisplay");
-      disp.textContent = "取得中...";
-      try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pt.lat}&longitude=${pt.lon}¤t=wind_speed_10m`);
-        const data = await res.json();
-        const ms = (data.current.wind_speed_10m / 3.6).toFixed(1);
-        state.conditions.wind = `${ms} m/s`;
-        disp.textContent = state.conditions.wind;
-        saveState();
-        renderLocalRotation();
-      } catch {
-        disp.textContent = "取得失敗";
-      }
-    }
-
-    function toggleFirstTeamOnly() {
-      state.firstTeamOnly = !state.firstTeamOnly;
-      document.getElementById("firstTeamToggle").textContent = `★ 1軍のみ: ${state.firstTeamOnly ? "ON" : "OFF"}`;
-      saveState();
-      renderLocalTop3();
-      renderLocalRotation();
-    }
-
-    function getActiveLures() {
-      return state.firstTeamOnly ? state.lures.filter(l => l.firstTeam) : state.lures;
-    }
-
-    function renderLureSpecsMini(l) {
-      const parts = [];
-      if (l.divingDepth) parts.push(`<div><span class="text-teal-300 font-bold">潜行:</span> ${escapeHtml(l.divingDepth)}</div>`);
-      if (l.action) parts.push(`<div><span class="text-sky-300 font-bold">動き:</span> ${escapeHtml(l.action)}</div>`);
-      if (l.usage) parts.push(`<div><span class="text-amber-300 font-bold">使い所:</span> ${escapeHtml(l.usage)}</div>`);
-      if (!parts.length) return "";
-      return `<div class="mt-1.5 bg-slate-950/60 border border-slate-800 rounded-lg px-2.5 py-2 text-[11px] leading-relaxed text-slate-300 space-y-0.5">${parts.join("")}</div>`;
-    }
-
-    function scoreLure(lure) {
-      let score = 50;
-      const { timeOfDay, water, bait } = state.conditions;
-      if (timeOfDay === "ナイト" && (lure.range === "表層" || lure.range === "中層")) score += 12;
-      if (timeOfDay === "デイ" && (lure.type === "バイブ" || lure.type === "ワーム・ジグヘッド")) score += 14;
-      if ((water === "濁り" || water === "笹濁り") && (lure.color === "チャート" || lure.color === "パール")) score += 10;
-      if (water === "クリア" && (lure.color === "クリア" || lure.color === "ナチュラル")) score += 10;
-      if (bait === "イナッコ" && (lure.type === "シンペン" || lure.type === "ミノー")) score += 8;
-      if (bait === "イワシ" && lure.type === "ミノー") score += 8;
-      if (bait === "ハゼ" && lure.range === "ボトム") score += 15;
-      if (lure.firstTeam) score += 5;
-      return Math.min(98, score);
-    }
-
-    function renderLocalTop3() {
-      const list = document.getElementById("localTop3List");
-      const ranked = getActiveLures()
-        .map(l => ({ ...l, score: scoreLure(l) }))
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 3);
-
-      if (!ranked.length) {
-        list.innerHTML = `<div class="glass rounded-2xl p-4 text-xs text-slate-400 text-center">対象ルアーがありません（1軍設定を確認してください）</div>`;
-        return;
-      }
-
-      list.innerHTML = ranked.map((l, idx) => `
-        <div class="glass rounded-2xl p-3.5 space-y-1">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <div class="flex items-center gap-1.5 mb-1">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${idx === 0 ? 'bg-teal-400 text-slate-950' : 'bg-slate-700 text-slate-200'}">${idx + 1}位</span>
-                ${l.firstTeam ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">★1軍</span>' : ''}
-              </div>
-              <div class="font-extrabold text-sm">${escapeHtml(l.name)}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${l.type} ・ ${l.range} ・ ${escapeHtml(l.size)} ・ ${l.color}</div>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-[10px] text-slate-400">マッチ度</div>
-              <div class="text-lg font-black text-teal-300 leading-tight">${l.score}%</div>
-            </div>
-          </div>
-          ${renderLureSpecsMini(l)}
-        </div>
-      `).join("");
-    }
-
-    function buildLocalRotation() {
-      const active = getActiveLures();
-      if (!active.length) return [];
-
-      const steps = getStepCount(state.durationHours);
-      const totalMin = state.durationHours * 60;
-      const slotMin = Math.round(totalMin / steps);
-      const now = new Date();
-      const startTotalMin = now.getHours() * 60 + now.getMinutes();
-
-      const windNum = parseFloat(state.conditions.wind);
-      const isStrongWind = !isNaN(windNum) && windNum >= 5;
-      const startFromBottom = state.conditions.timeOfDay === "デイ" || state.conditions.bait === "ハゼ";
-      const startFromMid = !startFromBottom && (state.conditions.water === "濁り" || isStrongWind);
-
-      const rangePlan = startFromBottom
-        ? ["ボトム", "中層", "中層", "表層", "ボトム", "表層"]
-        : startFromMid
-          ? ["中層", "表層", "中層", "ボトム", "表層", "中層"]
-          : ["表層", "表層", "中層", "中層", "ボトム", "表層"];
-
-      const phaseLabels = startFromBottom
-        ? ["ボトム開始・リアクション", "中層へリフト", "中層・波動チェンジ", "表層チェック", "ボトム絞り出し", "ラスト・表層リセット"]
-        : startFromMid
-          ? ["中層開始・レンジ攻略", "表層レンジ上げ", "中層フォロー・食わせ", "ボトム・リアクション", "表層リセット", "ラスト・実績枠"]
-          : ["開始・表層サーチ", "表層・波動抑え", "レンジ下げ・中層", "食わせ・フォロー", "ボトム・リアクション", "ラスト・絞り出し"];
-
-      const usedIds = new Set();
-      const result = [];
-
-      for (let i = 0; i < steps; i++) {
-        const targetRange = rangePlan[i] || "中層";
-        const sTime = formatMinutesToHHMM(startTotalMin + i * slotMin);
-        const eTime = formatMinutesToHHMM(startTotalMin + (i === steps - 1 ? totalMin : (i + 1) * slotMin));
-
-        const sameRange = active.filter(l => l.range === targetRange);
-        const mainPool = sameRange.filter(l => !usedIds.has(l.id));
-        const main = mainPool[0] || sameRange[0] || active[i % active.length];
-        if (!main) continue;
-        usedIds.add(main.id);
-
-        const alts = sameRange
-          .filter(l => l.id !== main.id)
-          .slice(0, 2);
-
-        const altHint = alts.length
-          ? `反応が薄い場合は同系統の「${alts.map(a => a.name).join(" / ")}」に替えて波動やシルエットを微調整。`
-          : `カラーやリトリーブ速度を変えて反応を見ます。`;
-
-        result.push({
-          timeSlot: `${sTime}〜${eTime}`,
-          phase: phaseLabels[i] || "レンジ調整",
-          main,
-          alts,
-          strategy: `${targetRange}レンジを軸に、${main.name}で探ります。${altHint}`
-        });
-      }
-      return result;
-    }
-
-    function renderLocalRotation() {
-      const list = document.getElementById("localRotationList");
-      const meta = document.getElementById("localRotationMeta");
-      const steps = getStepCount(state.durationHours);
-      meta.textContent = `${state.durationHours}時間 / ${steps}ステップ`;
-
-      const rot = buildLocalRotation();
-      if (!rot.length) {
-        list.innerHTML = `<div class="glass rounded-2xl p-4 text-xs text-slate-400 text-center">対象ルアーがありません</div>`;
-        return;
-      }
-
-      list.innerHTML = rot.map((item, idx) => `
-        <div class="glass rounded-2xl p-3.5 space-y-1.5 border-l-2 border-l-sky-400">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-500/20 text-sky-300 border border-sky-400/30">${idx + 1}. ${escapeHtml(item.timeSlot)}</span>
-            <span class="text-[10px] font-bold text-teal-300 truncate">${escapeHtml(item.phase)}</span>
-          </div>
-          <div class="font-extrabold text-sm text-white">${escapeHtml(item.main.name)}</div>
-          <div class="text-[11px] text-slate-400">${item.main.type} ・ ${item.main.range} ・ ${escapeHtml(item.main.divingDepth || item.main.size)}</div>
-          ${item.alts.length ? `
-            <div class="flex flex-wrap items-center gap-1 pt-0.5">
-              <span class="text-[10px] text-amber-300 font-bold">同系統・代替:</span>
-              ${item.alts.map(a => `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-200 border border-amber-400/30">${escapeHtml(a.name)}</span>`).join("")}
-            </div>
-          ` : ""}
-          <p class="text-[11px] leading-relaxed text-slate-300 pt-0.5">${escapeHtml(item.strategy)}</p>
-        </div>
-      `).join("");
-    }
-
-    async function handleCatchScreenshot(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      try {
-        const dataUrl = await resizeImageToDataUrl(file, 1280, 0.8);
-        catchScreenshot.base64 = dataUrl.split(",")[1];
-        catchScreenshot.mimeType = "image/jpeg";
-
-        document.getElementById("catchScreenshotImg").src = dataUrl;
-        const wrap = document.getElementById("catchScreenshotPreview");
-        wrap.classList.remove("hidden");
-        wrap.classList.add("flex");
-        document.getElementById("clearScreenshotBtn").classList.remove("hidden");
-      } catch (err) {
-        alert("画像の読み込みに失敗しました: " + err.message);
-      } finally {
-        event.target.value = "";
-      }
-    }
-
-    function clearCatchScreenshot() {
-      catchScreenshot = { base64: null, mimeType: "image/jpeg" };
-      const wrap = document.getElementById("catchScreenshotPreview");
-      wrap.classList.add("hidden");
-      wrap.classList.remove("flex");
-      document.getElementById("clearScreenshotBtn").classList.add("hidden");
-      document.getElementById("catchScreenshotImg").src = "";
-    }
-
-    async function requestAiPick() {
-      const btn = document.getElementById("aiPickBtn");
-      const card = document.getElementById("aiResultCard");
-      const title = document.getElementById("aiResultTitle");
-      const trend = document.getElementById("aiAreaTrend");
-      const top3El = document.getElementById("aiTop3List");
-      const hitSection = document.getElementById("aiHitLuresSection");
-      const hitList = document.getElementById("aiHitLuresList");
-      const rotSection = document.getElementById("aiRotationSection");
-      const rotMeta = document.getElementById("aiRotationMeta");
-      const rotList = document.getElementById("aiRotationList");
-      const srcSection = document.getElementById("aiSourcesSection");
-      const srcList = document.getElementById("aiSourcesList");
-
-      const activeLures = getActiveLures();
-      if (!activeLures.length) {
-        alert("提案対象のルアーがありません。ボックスを確認してください。");
-        return;
-      }
-
-      const startTime = getCurrentTimeHHMM();
-      document.getElementById("startTimeDisplay").textContent = `開始: ${startTime}`;
-
-      btn.disabled = true;
-      btn.innerHTML = `<span class="animate-spin">⏳</span><span>${catchScreenshot.base64 ? "スクショ＆Web釣果をAI分析中..." : "Web釣果を検索＆AI分析中..."}</span>`;
-
-      try {
-        const res = await fetch(WORKER_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            location: state.selectedLocation,
-            timeOfDay: state.conditions.timeOfDay,
-            water: state.conditions.water,
-            bait: state.conditions.bait,
-            tide: state.conditions.tide,
-            wind: state.conditions.wind,
-            startTime,
-            durationHours: state.durationHours,
-            lures: activeLures,
-            screenshotBase64: catchScreenshot.base64,
-            screenshotMimeType: catchScreenshot.mimeType
-          })
-        });
-
-        const data = await res.json();
-        title.textContent = `AI提案結果（${state.selectedLocation}）`;
-        trend.textContent = data.areaTrend || "傾向データを取得できませんでした。";
-
-        if (Array.isArray(data.hitLures) && data.hitLures.length > 0) {
-          hitSection.classList.remove("hidden");
-          hitList.innerHTML = data.hitLures.map(name => `
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-200 border border-amber-400/30">
-              ${escapeHtml(name)}
-            </span>
-          `).join("");
-        } else {
-          hitSection.classList.add("hidden");
-          hitList.innerHTML = "";
-        }
-
-        if (Array.isArray(data.top3) && data.top3.length > 0) {
-          top3El.innerHTML = data.top3.map((item, idx) => {
-            const lure = state.lures.find(l => l.id === item.lureId);
-            if (!lure) return "";
-            const badgeColor = idx === 0
-              ? "bg-emerald-400 text-slate-950"
-              : idx === 1
-                ? "bg-sky-400 text-slate-950"
-                : "bg-slate-200 text-slate-950";
-            return `
-              <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-700/80 space-y-1.5">
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${badgeColor}">AI #${idx + 1}</span>
-                  <span class="font-extrabold text-sm text-white">${escapeHtml(lure.name)}</span>
-                </div>
-                <div class="text-[11px] text-slate-400">${lure.type} ・ ${lure.range} ・ ${escapeHtml(lure.size)} ・ ${lure.color}</div>
-                <p class="text-xs leading-relaxed text-slate-200 pt-0.5">${escapeHtml(item.reason || "")}</p>
-                ${renderLureSpecsMini(lure)}
-              </div>
-            `;
-          }).join("");
-        } else {
-          top3El.innerHTML = `<div class="text-xs text-slate-400 text-center py-2">該当するルアー提案が返されませんでした。</div>`;
-        }
-
-        if (Array.isArray(data.rotation) && data.rotation.length > 0) {
-          rotSection.classList.remove("hidden");
-          rotMeta.textContent = `${startTime}開始 / ${state.durationHours}時間（${data.rotation.length}ステップ）`;
-          rotList.innerHTML = data.rotation.map((step, idx) => {
-            const mainLure = state.lures.find(l => l.id === step.lureId);
-            const altLures = Array.isArray(step.altLureIds)
-              ? step.altLureIds.map(id => state.lures.find(l => l.id === id)).filter(Boolean)
-              : [];
-            return `
-              <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-700/80 border-l-2 border-l-teal-400 space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-teal-500/20 text-teal-300 border border-teal-400/30">${idx + 1}. ${escapeHtml(step.timeSlot || "")}</span>
-                  <span class="text-[10px] font-bold text-sky-300 truncate">${escapeHtml(step.phase || "")}</span>
-                </div>
-                <div class="font-extrabold text-sm text-white">${mainLure ? escapeHtml(mainLure.name) : escapeHtml(step.lureId || "指定なし")}</div>
-                ${mainLure ? `<div class="text-[11px] text-slate-400">${mainLure.type} ・ ${mainLure.range} ・ ${escapeHtml(mainLure.divingDepth || mainLure.size)}</div>` : ""}
-                ${altLures.length ? `
-                  <div class="flex flex-wrap items-center gap-1 pt-0.5">
-                    <span class="text-[10px] text-amber-300 font-bold">同系統・代替:</span>
-                    ${altLures.map(a => `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-200 border border-amber-400/30">${escapeHtml(a.name)}</span>`).join("")}
-                  </div>
-                ` : ""}
-                <p class="text-xs leading-relaxed text-slate-200 pt-0.5">${escapeHtml(step.strategy || "")}</p>
-              </div>
-            `;
-          }).join("");
-        } else {
-          rotSection.classList.add("hidden");
-          rotList.innerHTML = "";
-        }
-
-        if (Array.isArray(data.sources) && data.sources.length > 0) {
-          srcSection.classList.remove("hidden");
-          srcList.innerHTML = data.sources.map(src => {
-            const isX = /x\.com|twitter\.com/i.test(src.url || "");
-            const badge = isX
-              ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-[10px] font-bold text-white">𝕏</span>`
-              : `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/30 text-[10px] font-bold text-sky-300">Web</span>`;
-            return `
-              <a href="${escapeAttr(src.url || '#')}" target="_blank" rel="noopener noreferrer"
-                class="block bg-slate-900/70 hover:bg-slate-800/90 rounded-xl p-2.5 border border-slate-700/70 transition">
-                <div class="flex items-center gap-1.5 mb-1">
-                  ${badge}
-                  <span class="text-xs font-bold text-sky-300 line-clamp-1">${escapeHtml(src.title || "釣果ページ")}</span>
-                </div>
-                ${src.snippet ? `<p class="text-[11px] text-slate-400 leading-snug line-clamp-2">${escapeHtml(src.snippet)}</p>` : ""}
-              </a>
-            `;
-          }).join("");
-        } else {
-          srcSection.classList.add("hidden");
-          srcList.innerHTML = "";
-        }
-
-        card.classList.remove("hidden");
-        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      } catch (err) {
-        title.textContent = "通信エラー";
-        trend.textContent = `Worker への接続に失敗しました: ${err.message}`;
-        hitSection.classList.add("hidden");
-        rotSection.classList.add("hidden");
-        srcSection.classList.add("hidden");
-        top3El.innerHTML = "";
-        card.classList.remove("hidden");
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<span>🤖</span><span>最新釣果をWeb検索してAI提案</span>`;
-      }
-    }
-
-    async function handleLurePhoto(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-
-      const wrap = document.getElementById("photoPreviewWrap");
-      const img = document.getElementById("photoPreviewImg");
-      const statusTitle = document.getElementById("photoStatusTitle");
-      const statusDesc = document.getElementById("photoStatusDesc");
-
-      wrap.classList.remove("hidden");
-      wrap.classList.add("flex");
-      statusTitle.textContent = "画像を最適化＆AI解析中...";
-      statusTitle.className = "font-bold text-teal-300";
-      statusDesc.textContent = "潜行レンジ・アクション・使い方を推定しています";
-
-      try {
-        const dataUrl = await resizeImageToDataUrl(file, 1024, 0.75);
-        img.src = dataUrl;
-        const base64 = dataUrl.split(",")[1];
-
-        const res = await fetch(WORKER_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "identify_lure",
-            imageBase64: base64,
-            mimeType: "image/jpeg"
-          })
-        });
-
-        const data = await res.json();
-        if (!res.ok || data.error) {
-          throw new Error(data.error || `HTTP ${res.status}`);
-        }
-
-        if (data.name) document.getElementById("lureName").value = data.name;
-        if (data.type) document.getElementById("lureType").value = data.type;
-        if (data.range) document.getElementById("lureRange").value = data.range;
-        if (data.divingDepth) document.getElementById("lureDivingDepth").value = data.divingDepth;
-        if (data.size) document.getElementById("lureSize").value = data.size;
-        if (data.color) document.getElementById("lureColor").value = data.color;
-        if (data.action) document.getElementById("lureAction").value = data.action;
-        if (data.usage) document.getElementById("lureUsage").value = data.usage;
-
-        statusTitle.textContent = `解析完了：${data.name || "ルアー情報"}`;
-        statusTitle.className = "font-bold text-emerald-400";
-        statusDesc.textContent = "下のフォームに自動入力しました。内容を確認して追加してください。";
-      } catch (err) {
-        statusTitle.textContent = "解析に失敗しました";
-        statusTitle.className = "font-bold text-rose-400";
-        statusDesc.textContent = err.message;
-      } finally {
-        event.target.value = "";
-      }
-    }
-
-    function resizeImageToDataUrl(file, maxSize, quality) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error("画像の読み込みに失敗しました"));
-        reader.onload = (e) => {
-          const image = new Image();
-          image.onerror = () => reject(new Error("画像のデコードに失敗しました"));
-          image.onload = () => {
-            let { width, height } = image;
-            if (width > height && width > maxSize) {
-              height = Math.round((height * maxSize) / width);
-              width = maxSize;
-            } else if (height > maxSize) {
-              width = Math.round((width * maxSize) / height);
-              height = maxSize;
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(image, 0, 0, width, height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          image.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function renderLures() {
-      document.getElementById("headerLureCount").textContent = `${state.lures.length}本`;
-      document.getElementById("lureList").innerHTML = state.lures.map(l => `
-        <div class="glass rounded-2xl p-3.5 space-y-1.5">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="font-bold text-sm flex items-center gap-1.5">
-                <span>${escapeHtml(l.name)}</span>
-                ${l.firstTeam ? '<span class="text-amber-300 text-xs">★</span>' : ''}
-              </div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${l.type} ・ ${l.range} ・ ${escapeHtml(l.size)} ・ ${l.color}</div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="toggleStar('${l.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs ${l.firstTeam ? 'text-amber-300' : 'text-slate-500'}">★</button>
-              <button type="button" onclick="deleteLure('${l.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-rose-400">削除</button>
-            </div>
-          </div>
-          ${renderLureSpecsMini(l)}
-        </div>
-      `).join("");
-
-      const logSel = document.getElementById("logLure");
-      logSel.innerHTML = state.lures.map(l => `<option value="${escapeAttr(l.id)}">${escapeHtml(l.name)}</option>`).join("");
-    }
-
-    function addLure() {
-      const name = document.getElementById("lureName").value.trim();
-      if (!name) return;
-      state.lures.unshift({
-        id: "l" + Date.now(),
-        name,
-        type: document.getElementById("lureType").value,
-        range: document.getElementById("lureRange").value,
-        divingDepth: document.getElementById("lureDivingDepth").value.trim(),
-        size: document.getElementById("lureSize").value.trim() || "標準",
-        color: document.getElementById("lureColor").value,
-        action: document.getElementById("lureAction").value.trim(),
-        usage: document.getElementById("lureUsage").value.trim(),
-        firstTeam: true
-      });
-      ["lureName", "lureDivingDepth", "lureSize", "lureAction", "lureUsage"].forEach(id => {
-        document.getElementById(id).value = "";
-      });
-      saveState();
-      renderLures();
-      renderLocalTop3();
-      renderLocalRotation();
-    }
-
-    function toggleStar(id) {
-      const target = state.lures.find(l => l.id === id);
-      if (target) target.firstTeam = !target.firstTeam;
-      saveState();
-      renderLures();
-      renderLocalTop3();
-      renderLocalRotation();
-    }
-
-    function deleteLure(id) {
-      if (!confirm("このルアーを削除しますか？")) return;
-      state.lures = state.lures.filter(l => l.id !== id);
-      saveState();
-      renderLures();
-      renderLocalTop3();
-      renderLocalRotation();
-    }
-
-    function setLogType(type) {
-      state.logType = type;
-      document.querySelectorAll(".logtype-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.logtype === type);
-      });
-    }
-
-    function addLog() {
-      const lureId = document.getElementById("logLure").value;
-      const lure = state.lures.find(l => l.id === lureId);
-      state.logs.unshift({
-        id: "g" + Date.now(),
-        date: new Date().toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }),
-        location: state.selectedLocation,
-        type: state.logType,
-        lureName: lure ? lure.name : "不明",
-        size: document.getElementById("logSize").value,
-        memo: document.getElementById("logMemo").value.trim()
-      });
-      document.getElementById("logSize").value = "";
-      document.getElementById("logMemo").value = "";
-      saveState();
-      renderLogs();
-    }
-
-    function renderLogs() {
-      const el = document.getElementById("logList");
-      if (!state.logs.length) {
-        el.innerHTML = `<div class="glass rounded-2xl p-4 text-xs text-slate-400 text-center">まだ釣果ログがありません</div>`;
-        return;
-      }
-      el.innerHTML = state.logs.map(g => `
-        <div class="glass rounded-2xl p-3.5 space-y-1">
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="font-bold ${g.type === 'キャッチ' ? 'text-emerald-400' : g.type === 'バラシ' ? 'text-rose-400' : 'text-amber-300'}">${g.type}${g.size ? ` ${g.size}cm` : ''}</span>
-            <span class="text-slate-400">${g.date} ・ ${escapeHtml(g.location)}</span>
-          </div>
-          <div class="font-bold text-sm">${escapeHtml(g.lureName)}</div>
-          ${g.memo ? `<div class="text-xs text-slate-300">${escapeHtml(g.memo)}</div>` : ""}
-        </div>
-      `).join("");
-    }
-
-    function exportData() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "seabass-pick-backup.json";
-      a.click();
-    }
-
-    function importData(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          state = {
-            ...state,
-            ...parsed,
-            conditions: { ...state.conditions, ...(parsed?.conditions || {}) }
-          };
-          saveState();
-          init();
-          alert("復元しました！");
-        } catch {
-          alert("ファイルの読み込みに失敗しました。");
-        }
+    (() => {
+      const showErr = (msg) => {
+        const b = document.getElementById("debugErrorBanner");
+        if (b) { b.classList.remove("hidden"); b.textContent = msg; }
       };
-      reader.readAsText(file);
-    }
+      window.addEventListener("error", (e) => showErr(`JS Error: ${e.message} (line ${e.lineno})`));
+      window.addEventListener("unhandledrejection", (e) => showErr(`Promise Error: ${e.reason?.message || e.reason}`));
 
-    function switchTab(tab) {
-      ["pick", "box", "log"].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
-        const nav = document.getElementById(`nav-${t}`);
-        nav.classList.toggle("text-teal-300", t === tab);
-        nav.classList.toggle("font-bold", t === tab);
-        nav.classList.toggle("text-slate-400", t !== tab);
+      const WORKER_URL = "https://seabass-ai.swingman-wade-flash-193.workers.dev/";
+      const STORAGE_KEY = "seabass_pick_v3";
+
+      const DEFAULT_LURES = [
+        { id: "l1", name: "カゲロウ124F", type: "ミノー", range: "表層", divingDepth: "0〜20cm（水面直下）", size: "124mm / 22g", color: "チャート", action: "ロール主体のナチュラルウォブンロール", usage: "明暗やドリフトで表層をデッドスロー。", firstTeam: true },
+        { id: "l2", name: "コモモSF-125", type: "ミノー", range: "表層", divingDepth: "0〜30cm（表層）", size: "125mm / 18g", color: "パール", action: "タイトなローリングアクション", usage: "波動を抑えたい時やシャロー攻略に。", firstTeam: true },
+        { id: "l3", name: "ブローウィン140S", type: "ミノー", range: "中層", divingDepth: "80〜120cm", size: "140mm / 23g", color: "パール", action: "Wアクション", usage: "風や流れがある時の中層攻略。", firstTeam: true },
+        { id: "l4", name: "ワスプスラローム80S", type: "シンペン", range: "中層", divingDepth: "30〜80cm", size: "80mm / 17g", color: "クリア", action: "タイトなスラローム", usage: "水面に出きらない時の流し込み。", firstTeam: true },
+        { id: "l5", name: "コアマンVJ-16", type: "ワーム・ジグヘッド", range: "中層", divingDepth: "100〜250cm", size: "100mm / 16g", color: "ナチュラル", action: "微振動パニック", usage: "スレた魚へのフォロー。", firstTeam: true },
+        { id: "l6", name: "ミニエント57S", type: "バイブ", range: "ボトム", divingDepth: "ボトム〜中層", size: "57mm / 11.5g", color: "赤金・ボラ", action: "ハイピッチバイブ", usage: "低水温期・ハゼ意識のボトム攻略。", firstTeam: false },
+        { id: "l7", name: "ガボッツ90", type: "トップ", range: "表層", divingDepth: "0cm（水面）", size: "90mm / 11g", color: "チャート", action: "ポッピング＆引き波", usage: "水面系のアピール。", firstTeam: false }
+      ];
+      const DEFAULT_POINTS = [
+        { name: "涸沼川", lat: 36.2895, lon: 140.5175 },
+        { name: "東京湾・お台場周辺", lat: 35.6258, lon: 139.7751 },
+        { name: "旧江戸川河口", lat: 35.6396, lon: 139.8744 }
+      ];
+      const OPTIONS = {
+        timeOfDay: ["朝マズメ", "デイ", "夕マズメ", "ナイト"],
+        water: ["クリア", "笹濁り", "濁り", "赤潮"],
+        bait: ["イワシ", "イナッコ", "バチ", "ハゼ", "不明"],
+        tide: ["大潮", "中潮", "小潮", "長潮", "若潮"]
+      };
+      const DURATION_OPTIONS = [
+        { hours: 1, label: "1時間", steps: 3 },
+        { hours: 2, label: "2時間", steps: 4 },
+        { hours: 3, label: "3時間", steps: 5 },
+        { hours: 4, label: "4時間", steps: 6 }
+      ];
+
+      let state = {
+        lures: DEFAULT_LURES.slice(),
+        points: DEFAULT_POINTS.slice(),
+        logs: [],
+        selectedLocation: "涸沼川",
+        conditions: { timeOfDay: "ナイト", water: "笹濁り", bait: "イナッコ", tide: "中潮", wind: "未取得" },
+        durationHours: 2,
+        firstTeamOnly: false,
+        logType: "キャッチ"
+      };
+      let catchScreenshot = { base64: null, mimeType: "image/jpeg" };
+
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&","<":"<",">":">",'"':""","'":"'" }[c]));
+      const nowHHMM = () => { const d = new Date(); return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+      const fmtMin = (m) => { const x = ((m % 1440) + 1440) % 1440; return `${String(Math.floor(x/60)).padStart(2,"0")}:${String(x%60).padStart(2,"0")}`; };
+      const stepCount = (h) => (Number(h) <= 1 ? 3 : Number(h) === 2 ? 4 : Number(h) === 3 ? 5 : 6);
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            state = { ...state, ...p, conditions: { ...state.conditions, ...(p?.conditions || {}) } };
+          }
+        } catch {}
+        if (!Array.isArray(state.lures) || !state.lures.length) state.lures = DEFAULT_LURES.slice();
+        if (!Array.isArray(state.points) || !state.points.length) state.points = DEFAULT_POINTS.slice();
+        if (!Array.isArray(state.logs)) state.logs = [];
+      }
+      function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+      const activeLures = () => (state.firstTeamOnly ? state.lures.filter(l => l.firstTeam) : state.lures);
+
+      function switchTab(tab) {
+        ["pick", "box", "log"].forEach(t => {
+          document.getElementById(`tab-${t}`)?.classList.toggle("hidden", t !== tab);
+          const nav = document.getElementById(`nav-${t}`);
+          nav?.classList.toggle("text-teal-300", t === tab);
+          nav?.classList.toggle("font-bold", t === tab);
+          nav?.classList.toggle("text-slate-400", t !== tab);
+        });
+      }
+
+      function renderChips() {
+        Object.entries(OPTIONS).forEach(([k, vals]) => {
+          const el = document.getElementById(`chips-${k}`);
+          if (el) el.innerHTML = vals.map(v => `<button type="button" data-cond-key="${k}" data-cond-val="${esc(v)}" class="chip ${state.conditions[k]===v?'active':''} rounded-xl py-2 px-1 text-[11px] font-bold truncate">${esc(v)}</button>`).join("");
+        });
+        const dur = document.getElementById("chips-duration");
+        if (dur) dur.innerHTML = DURATION_OPTIONS.map(d => `<button type="button" data-duration="${d.hours}" class="chip ${state.durationHours===d.hours?'active':''} rounded-xl py-1.5 px-1 text-center"><div class="text-[11px] font-extrabold">${d.label}</div><div class="text-[9px] opacity-75">${d.steps}ステップ</div></button>`).join("");
+        const st = document.getElementById("startTimeDisplay");
+        if (st) st.textContent = `開始: ${nowHHMM()}`;
+      }
+
+      function renderLocations() {
+        const sel = document.getElementById("locationSelect");
+        if (sel) sel.innerHTML = state.points.map(p => `<option value="${esc(p.name)}" ${p.name===state.selectedLocation?"selected":""}>${esc(p.name)}</option>`).join("");
+        const lbl = document.getElementById("xSearchBtnLabel");
+        if (lbl) lbl.textContent = `「${state.selectedLocation} シーバス」の最新タブを見る`;
+      }
+
+      function specsMini(l) {
+        const rows = [];
+        if (l.divingDepth) rows.push(`<div><span class="text-teal-300 font-bold">潜行:</span> ${esc(l.divingDepth)}</div>`);
+        if (l.action) rows.push(`<div><span class="text-sky-300 font-bold">動き:</span> ${esc(l.action)}</div>`);
+        if (l.usage) rows.push(`<div><span class="text-amber-300 font-bold">使い所:</span> ${esc(l.usage)}</div>`);
+        return rows.length ? `<div class="mt-1.5 bg-slate-950/60 border border-slate-800 rounded-lg px-2.5 py-2 text-[11px] leading-relaxed text-slate-300 space-y-0.5">${rows.join("")}</div>` : "";
+      }
+
+      function scoreLure(l) {
+        let s = 50;
+        const { timeOfDay, water, bait } = state.conditions;
+        if (timeOfDay === "ナイト" && (l.range === "表層" || l.range === "中層")) s += 12;
+        if (timeOfDay === "デイ" && (l.type === "バイブ" || l.type === "ワーム・ジグヘッド")) s += 14;
+        if ((water === "濁り" || water === "笹濁り") && (l.color === "チャート" || l.color === "パール")) s += 10;
+        if (water === "クリア" && (l.color === "クリア" || l.color === "ナチュラル")) s += 10;
+        if (bait === "イナッコ" && (l.type === "シンペン" || l.type === "ミノー")) s += 8;
+        if (bait === "ハゼ" && l.range === "ボトム") s += 15;
+        if (l.firstTeam) s += 5;
+        return Math.min(98, s);
+      }
+
+      function renderLocalTop3() {
+        const el = document.getElementById("localTop3List");
+        const ranked = activeLures().map(l => ({ ...l, score: scoreLure(l) })).sort((a,b) => b.score - a.score).slice(0,3);
+        el.innerHTML = ranked.length ? ranked.map((l,i) => `
+          <div class="glass rounded-2xl p-3.5 space-y-1">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-1.5 mb-1"><span class="px-2 py-0.5 rounded-full text-[10px] font-black ${i===0?'bg-teal-400 text-slate-950':'bg-slate-700 text-slate-200'}">${i+1}位</span>${l.firstTeam?'<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">★1軍</span>':''}</div>
+                <div class="font-extrabold text-sm">${esc(l.name)}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${esc(l.type)} ・ ${esc(l.range)} ・ ${esc(l.size)} ・ ${esc(l.color)}</div>
+              </div>
+              <div class="text-right shrink-0"><div class="text-[10px] text-slate-400">マッチ度</div><div class="text-lg font-black text-teal-300 leading-tight">${l.score}%</div></div>
+            </div>
+            ${specsMini(l)}
+          </div>`).join("") : `<div class="glass rounded-2xl p-4 text-xs text-slate-400 text-center">対象ルアーがありません</div>`;
+      }
+
+      function renderLocalRotation() {
+        const el = document.getElementById("localRotationList");
+        const meta = document.getElementById("localRotationMeta");
+        const active = activeLures();
+        const steps = stepCount(state.durationHours);
+        if (meta) meta.textContent = `${state.durationHours}時間 / ${steps}ステップ`;
+        if (!active.length) { el.innerHTML = `<div class="glass rounded-2xl p-4 text-xs text-slate-400 text-center">対象ルアーがありません</div>`; return; }
+        const totalMin = state.durationHours * 60;
+        const slotMin = Math.round(totalMin / steps);
+        const now = new Date();
+        const startMin = now.getHours() * 60 + now.getMinutes();
+        const windNum = parseFloat(state.conditions.wind);
+        const startBottom = state.conditions.timeOfDay === "デイ" || state.conditions.bait === "ハゼ";
+        const startMid = !startBottom && (state.conditions.water === "濁り" || (!isNaN(windNum) && windNum >= 5));
+        const ranges = startBottom ? ["ボトム","中層","中層","表層","ボトム","表層"] : startMid ? ["中層","表層","中層","ボトム","表層","中層"] : ["表層","表層","中層","中層","ボトム","表層"];
+        const phases = ["開始サーチ","レンジ調整","波動チェンジ","食わせ・フォロー","リアクション","ラスト絞り出し"];
+        const used = new Set();
+        const rows = [];
+        for (let i = 0; i < steps; i++) {
+          const r = ranges[i] || "中層";
+          const pool = active.filter(l => l.range === r);
+          const main = pool.find(l => !used.has(l.id)) || pool[0] || active[i % active.length];
+          used.add(main.id);
+          const alts = pool.filter(l => l.id !== main.id).slice(0,2);
+          rows.push(`
+            <div class="glass rounded-2xl p-3.5 space-y-1.5 border-l-2 border-l-sky-400">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-500/20 text-sky-300 border border-sky-400/30">${i+1}. ${fmtMin(startMin+i*slotMin)}〜${fmtMin(startMin+(i===steps-1?totalMin:(i+1)*slotMin))}</span>
+                <span class="text-[10px] font-bold text-teal-300 truncate">${phases[i]||"展開"}</span>
+              </div>
+              <div class="font-extrabold text-sm text-white">${esc(main.name)}</div>
+              <div class="text-[11px] text-slate-400">${esc(main.type)} ・ ${esc(main.range)} ・ ${esc(main.divingDepth||main.size)}</div>
+              ${alts.length?`<div class="flex flex-wrap items-center gap-1 pt-0.5"><span class="text-[10px] text-amber-300 font-bold">同系統・代替:</span>${alts.map(a=>`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-200 border border-amber-400/30">${esc(a.name)}</span>`).join("")}</div>`:""}
+              <p class="text-[11px] leading-relaxed text-slate-300 pt-0.5">${esc(main.usage || "")}</p>
+            </div>`);
+        }
+        el.innerHTML = rows.join("");
+      }
+
+      function renderLures() {
+        document.getElementById("headerLureCount").textContent = `${state.lures.length}本`;
+        document.getElementById("lureList").innerHTML = state.lures.map(l => `
+          <div class="glass rounded-2xl p-3.5 space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-sm flex items-center gap-1.5"><span>${esc(l.name)}</span>${l.firstTeam?'<span class="text-amber-300 text-xs">★</span>':''}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${esc(l.type)} ・ ${esc(l.range)} ・ ${esc(l.size)} ・ ${esc(l.color)}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-star="${esc(l.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs ${l.firstTeam?'text-amber-300':'text-slate-500'}">★</button>
+                <button type="button" data-del="${esc(l.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-rose-400">削除</button>
+              </div>
+            </div>
+            ${specsMini(l)}
+          </div>`).join("");
+        const sel = document.getElementById("logLure");
+        if (sel) sel.innerHTML = state.lures.map(l => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join("");
+      }
+
+      function renderLogs() {
+        const el = document.getElementById("logList");
+        el.innerHTML = state.logs.length ? state.logs.map(g => `
+          <div class="glass rounded-2xl p-3.5 space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold ${g.type==='キャッチ'?'text-emerald-400':g.type==='バラシ'?'text-rose-400':'text-amber-300'}">${esc(g.type)}${g.size?` ${esc(g.size)}cm`:''}</span>
+              <span class="text-slate-400">${esc(g.date)} ・ ${esc(g.location)}</span>
+            </div>
+            <div class="font-bold text-sm">${esc(g.lureName)}</div>
+            ${g.memo?`<div class="text-xs text-slate-300">${esc(g.memo)}</div>`:""}
+          </div>`).join("") : `<div class="glass rounded-2xl p-4 text-xs text-slate-400 text-center">まだ釣果ログがありません</div>`;
+      }
+
+      function resizeImage(file, maxSize, quality) {
+        return new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onerror = () => reject(new Error("読み込み失敗"));
+          r.onload = (e) => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("デコード失敗"));
+            img.onload = () => {
+              let { width, height } = img;
+              if (width > height && width > maxSize) { height = Math.round(height * maxSize / width); width = maxSize; }
+              else if (height > maxSize) { width = Math.round(width * maxSize / height); height = maxSize; }
+              const c = document.createElement("canvas");
+              c.width = width; c.height = height;
+              c.getContext("2d").drawImage(img, 0, 0, width, height);
+              resolve(c.toDataURL("image/jpeg", quality));
+            };
+            img.src = e.target.result;
+          };
+          r.readAsDataURL(file);
+        });
+      }
+
+      async function requestAiPick() {
+        const btn = document.getElementById("aiPickBtn");
+        const card = document.getElementById("aiResultCard");
+        const active = activeLures();
+        if (!active.length) return alert("対象ルアーがありません。");
+        const startTime = nowHHMM();
+        document.getElementById("startTimeDisplay").textContent = `開始: ${startTime}`;
+        btn.disabled = true;
+        btn.innerHTML = `<span class="animate-spin">⏳</span><span>${catchScreenshot.base64 ? "スクショ＆Web釣果をAI分析中..." : "Web釣果を検索＆AI分析中..."}</span>`;
+        try {
+          const res = await fetch(WORKER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              location: state.selectedLocation,
+              ...state.conditions,
+              startTime,
+              durationHours: state.durationHours,
+              lures: active,
+              screenshotBase64: catchScreenshot.base64,
+              screenshotMimeType: catchScreenshot.mimeType
+            })
+          });
+          const data = await res.json();
+          document.getElementById("aiResultTitle").textContent = `AI提案結果（${state.selectedLocation}）`;
+          document.getElementById("aiAreaTrend").textContent = data.areaTrend || "傾向データなし";
+
+          const hitSec = document.getElementById("aiHitLuresSection");
+          const hitList = document.getElementById("aiHitLuresList");
+          if (Array.isArray(data.hitLures) && data.hitLures.length) {
+            hitSec.classList.remove("hidden");
+            hitList.innerHTML = data.hitLures.map(n => `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-200 border border-amber-400/30">${esc(n)}</span>`).join("");
+          } else hitSec.classList.add("hidden");
+
+          document.getElementById("aiTop3List").innerHTML = (data.top3 || []).map((item, i) => {
+            const l = state.lures.find(x => x.id === item.lureId);
+            if (!l) return "";
+            return `<div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-700/80 space-y-1.5"><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-400 text-slate-950">AI #${i+1}</span><span class="font-extrabold text-sm text-white">${esc(l.name)}</span></div><p class="text-xs leading-relaxed text-slate-200">${esc(item.reason||"")}</p>${specsMini(l)}</div>`;
+          }).join("");
+
+          const rotSec = document.getElementById("aiRotationSection");
+          if (Array.isArray(data.rotation) && data.rotation.length) {
+            rotSec.classList.remove("hidden");
+            document.getElementById("aiRotationMeta").textContent = `${startTime}開始 / ${state.durationHours}時間（${data.rotation.length}ステップ）`;
+            document.getElementById("aiRotationList").innerHTML = data.rotation.map((step, i) => {
+              const main = state.lures.find(x => x.id === step.lureId);
+              const alts = (step.altLureIds || []).map(id => state.lures.find(x => x.id === id)).filter(Boolean);
+              return `<div class="bg-slate-900/80 rounded-xl p-3 border border-slate-700/80 border-l-2 border-l-teal-400 space-y-1.5"><div class="flex items-center justify-between gap-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-teal-500/20 text-teal-300 border border-teal-400/30">${i+1}. ${esc(step.timeSlot||"")}</span><span class="text-[10px] font-bold text-sky-300 truncate">${esc(step.phase||"")}</span></div><div class="font-extrabold text-sm text-white">${esc(main ? main.name : step.lureId)}</div>${alts.length?`<div class="flex flex-wrap gap-1"><span class="text-[10px] text-amber-300 font-bold">同系統・代替:</span>${alts.map(a=>`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-200 border border-amber-400/30">${esc(a.name)}</span>`).join("")}</div>`:""}<p class="text-xs leading-relaxed text-slate-200">${esc(step.strategy||"")}</p></div>`;
+            }).join("");
+          } else rotSec.classList.add("hidden");
+
+          const srcSec = document.getElementById("aiSourcesSection");
+          if (Array.isArray(data.sources) && data.sources.length) {
+            srcSec.classList.remove("hidden");
+            document.getElementById("aiSourcesList").innerHTML = data.sources.map(s => `<a href="${esc(s.url||"#")}" target="_blank" rel="noopener noreferrer" class="block bg-slate-900/70 rounded-xl p-2.5 border border-slate-700/70"><div class="text-xs font-bold text-sky-300 line-clamp-1">${esc(s.title||"釣果ページ")}</div>${s.snippet?`<p class="text-[11px] text-slate-400 line-clamp-2 mt-0.5">${esc(s.snippet)}</p>`:""}</a>`).join("");
+          } else srcSec.classList.add("hidden");
+
+          card.classList.remove("hidden");
+        } catch (err) {
+          showErr(`AI通信エラー: ${err.message}`);
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `<span>🤖</span><span>最新釣果をWeb検索してAI提案</span>`;
+        }
+      }
+
+      // Event Delegation
+      document.addEventListener("click", async (e) => {
+        const tabBtn = e.target.closest("[data-tab]");
+        if (tabBtn) return switchTab(tabBtn.dataset.tab);
+
+        const condBtn = e.target.closest("[data-cond-key]");
+        if (condBtn) {
+          state.conditions[condBtn.dataset.condKey] = condBtn.dataset.condVal;
+          saveState(); renderChips(); renderLocalTop3(); renderLocalRotation();
+          return;
+        }
+        const durBtn = e.target.closest("[data-duration]");
+        if (durBtn) {
+          state.durationHours = Number(durBtn.dataset.duration);
+          saveState(); renderChips(); renderLocalRotation();
+          return;
+        }
+        const logTypeBtn = e.target.closest(".logtype-btn");
+        if (logTypeBtn) {
+          state.logType = logTypeBtn.dataset.logtype;
+          document.querySelectorAll(".logtype-btn").forEach(b => b.classList.toggle("active", b === logTypeBtn));
+          return;
+        }
+        const starBtn = e.target.closest("[data-star]");
+        if (starBtn) {
+          const t = state.lures.find(l => l.id === starBtn.dataset.star);
+          if (t) t.firstTeam = !t.firstTeam;
+          saveState(); renderLures(); renderLocalTop3(); renderLocalRotation();
+          return;
+        }
+        const delBtn = e.target.closest("[data-del]");
+        if (delBtn) {
+          if (!confirm("削除しますか？")) return;
+          state.lures = state.lures.filter(l => l.id !== delBtn.dataset.del);
+          saveState(); renderLures(); renderLocalTop3(); renderLocalRotation();
+          return;
+        }
+        const actBtn = e.target.closest("[data-action]");
+        if (!actBtn) return;
+        const act = actBtn.dataset.action;
+        if (act === "open-x") {
+          const url = `https://x.com/search?q=${encodeURIComponent(state.selectedLocation + " シーバス")}&f=live`;
+          const standalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+          if (standalone) { const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; document.body.appendChild(a); a.click(); a.remove(); }
+          else if (!window.open(url, "_blank", "noopener,noreferrer")) window.location.href = url;
+        } else if (act === "fetch-weather") {
+          const pt = state.points.find(p => p.name === state.selectedLocation) || state.points[0];
+          const disp = document.getElementById("windDisplay"); disp.textContent = "取得中...";
+          try {
+            const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pt.lat}&longitude=${pt.lon}¤t=wind_speed_10m`);
+            const d = await r.json();
+            state.conditions.wind = `${(d.current.wind_speed_10m / 3.6).toFixed(1)} m/s`;
+            disp.textContent = state.conditions.wind; saveState(); renderLocalRotation();
+          } catch { disp.textContent = "取得失敗"; }
+        } else if (act === "add-point") {
+          const name = prompt("追加するポイント名:");
+          if (name && name.trim()) { state.points.push({ name: name.trim(), lat: 35.65, lon: 139.8 }); state.selectedLocation = name.trim(); saveState(); renderLocations(); }
+        } else if (act === "toggle-first-team") {
+          state.firstTeamOnly = !state.firstTeamOnly;
+          document.getElementById("firstTeamToggle").textContent = `★ 1軍のみ: ${state.firstTeamOnly ? "ON" : "OFF"}`;
+          saveState(); renderLocalTop3(); renderLocalRotation();
+        } else if (act === "clear-screenshot") {
+          catchScreenshot = { base64: null, mimeType: "image/jpeg" };
+          document.getElementById("catchScreenshotPreview").classList.add("hidden");
+          document.getElementById("catchScreenshotPreview").classList.remove("flex");
+          document.getElementById("clearScreenshotBtn").classList.add("hidden");
+        } else if (act === "ai-pick") {
+          await requestAiPick();
+        } else if (act === "close-ai") {
+          document.getElementById("aiResultCard").classList.add("hidden");
+        } else if (act === "add-lure") {
+          const name = document.getElementById("lureName").value.trim();
+          if (!name) return;
+          state.lures.unshift({
+            id: "l" + Date.now(), name,
+            type: document.getElementById("lureType").value,
+            range: document.getElementById("lureRange").value,
+            divingDepth: document.getElementById("lureDivingDepth").value.trim(),
+            size: document.getElementById("lureSize").value.trim() || "標準",
+            color: document.getElementById("lureColor").value,
+            action: document.getElementById("lureAction").value.trim(),
+            usage: document.getElementById("lureUsage").value.trim(),
+            firstTeam: true
+          });
+          ["lureName","lureDivingDepth","lureSize","lureAction","lureUsage"].forEach(id => document.getElementById(id).value = "");
+          saveState(); renderLures(); renderLocalTop3(); renderLocalRotation();
+        } else if (act === "add-log") {
+          const lure = state.lures.find(l => l.id === document.getElementById("logLure").value);
+          state.logs.unshift({
+            id: "g" + Date.now(),
+            date: new Date().toLocaleString("ja-JP", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit" }),
+            location: state.selectedLocation, type: state.logType,
+            lureName: lure ? lure.name : "不明",
+            size: document.getElementById("logSize").value,
+            memo: document.getElementById("logMemo").value.trim()
+          });
+          document.getElementById("logSize").value = ""; document.getElementById("logMemo").value = "";
+          saveState(); renderLogs();
+        } else if (act === "export-data") {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+          a.download = "seabass-pick-backup.json"; a.click();
+        }
       });
-    }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({
-        "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
-      }[s]));
-    }
+      document.getElementById("locationSelect")?.addEventListener("change", (e) => {
+        state.selectedLocation = e.target.value; saveState(); renderLocations();
+      });
 
-    function escapeAttr(str) {
-      return escapeHtml(str);
-    }
+      document.getElementById("catchScreenshotInput")?.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0]; if (!file) return;
+        try {
+          const url = await resizeImage(file, 1280, 0.8);
+          catchScreenshot = { base64: url.split(",")[1], mimeType: "image/jpeg" };
+          document.getElementById("catchScreenshotImg").src = url;
+          const wrap = document.getElementById("catchScreenshotPreview");
+          wrap.classList.remove("hidden"); wrap.classList.add("flex");
+          document.getElementById("clearScreenshotBtn").classList.remove("hidden");
+        } catch (err) { showErr(`スクショ読込エラー: ${err.message}`); }
+        finally { e.target.value = ""; }
+      });
 
-    function init() {
-      renderLocations();
-      renderChips();
-      renderLures();
-      renderLogs();
-      renderLocalTop3();
-      renderLocalRotation();
-      document.getElementById("windDisplay").textContent = state.conditions.wind;
-      document.getElementById("firstTeamToggle").textContent = `★ 1軍のみ: ${state.firstTeamOnly ? "ON" : "OFF"}`;
-    }
+      ["lureCameraInput", "lureLibraryInput"].forEach(id => {
+        document.getElementById(id)?.addEventListener("change", async (e) => {
+          const file = e.target.files?.[0]; if (!file) return;
+          const wrap = document.getElementById("photoPreviewWrap");
+          wrap.classList.remove("hidden"); wrap.classList.add("flex");
+          document.getElementById("photoStatusTitle").textContent = "解析中...";
+          try {
+            const url = await resizeImage(file, 1024, 0.75);
+            document.getElementById("photoPreviewImg").src = url;
+            const res = await fetch(WORKER_URL, {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "identify_lure", imageBase64: url.split(",")[1], mimeType: "image/jpeg" })
+            });
+            const d = await res.json();
+            if (d.name) document.getElementById("lureName").value = d.name;
+            if (d.type) document.getElementById("lureType").value = d.type;
+            if (d.range) document.getElementById("lureRange").value = d.range;
+            if (d.divingDepth) document.getElementById("lureDivingDepth").value = d.divingDepth;
+            if (d.size) document.getElementById("lureSize").value = d.size;
+            if (d.color) document.getElementById("lureColor").value = d.color;
+            if (d.action) document.getElementById("lureAction").value = d.action;
+            if (d.usage) document.getElementById("lureUsage").value = d.usage;
+            document.getElementById("photoStatusTitle").textContent = `解析完了：${d.name || "ルアー"}`;
+          } catch (err) { showErr(`ルアー画像解析エラー: ${err.message}`); }
+          finally { e.target.value = ""; }
+        });
+      });
 
-    loadState();
-    init();
+      document.getElementById("importJsonInput")?.addEventListener("change", (e) => {
+        const file = e.target.files?.[0]; if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const p = JSON.parse(r.result);
+            state = { ...state, ...p, conditions: { ...state.conditions, ...(p?.conditions || {}) } };
+            saveState(); init(); alert("復元しました！");
+          } catch { alert("読み込み失敗"); }
+        };
+        r.readAsText(file);
+      });
+
+      function init() {
+        loadState();
+        renderLocations(); renderChips(); renderLures(); renderLogs(); renderLocalTop3(); renderLocalRotation();
+        document.getElementById("windDisplay").textContent = state.conditions.wind;
+        document.getElementById("firstTeamToggle").textContent = `★ 1軍のみ: ${state.firstTeamOnly ? "ON" : "OFF"}`;
+      }
+      init();
+    })();
   </script>
 </body>
 </html>
